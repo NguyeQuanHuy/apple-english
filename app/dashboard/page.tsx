@@ -8,6 +8,7 @@ import { EXTRA_PATH } from "@/data/extra-lessons";
 import { TOEIC_TESTS, TOEIC_THEMES } from "@/data/toeic";
 import { TOPICS } from "@/data/topics";
 import { SCHOOL_GRADES, unitKey } from "@/data/school";
+import { DIALOGUES, dialogueKey } from "@/data/dialogues";
 
 const PATH_IDS = [...BEGINNER_PATH, ...EXTRA_PATH].flatMap((u) => u.lessonIds);
 
@@ -23,6 +24,7 @@ function describeScore(id: string): { name: string; href: string; kind: string }
     for (const g of SCHOOL_GRADES) for (const u of g.units)
       if (unitKey(g.grade, u.id) === id) return { name: `Lớp ${g.grade}: ${u.title}`, href: `/learn/school/${g.grade}/${u.id}`, kind: "Bài học ở trường" };
   }
+  if (id === "mistakes-quiz") return { name: "Lỗi sai người Việt hay mắc", href: "/learn/mistakes", kind: "Tự kiểm tra" };
   if (id.startsWith("topic-")) {
     const topic = TOPICS.find((t) => `topic-${t.id}` === id);
     if (topic) return { name: `${topic.emoji} ${topic.title}`, href: `/learn/topics/${topic.id}`, kind: "Quiz chủ đề" };
@@ -166,6 +168,10 @@ export default function DashboardPage() {
         const ids = SCHOOL_GRADES.flatMap((g) => g.units.map((u) => unitKey(g.grade, u.id)));
         const done = ids.filter((id) => completed.includes(id)).length;
         return { name: "Học sinh lớp 3–12", detail: "Bài theo lớp, qua bài khi đúng 3/4", done, total: ids.length, grade: avg(ids), href: "/learn/school", cta: done ? "Học tiếp" : "Chọn lớp" };
+      })(),
+      (() => {
+        const done = DIALOGUES.filter((d) => completed.includes(dialogueKey(d.id))).length;
+        return { name: "Hội thoại tình huống", detail: "Nghe và nhập vai từng tình huống", done, total: DIALOGUES.length, href: "/learn/talk", cta: done ? "Luyện tiếp" : "Bắt đầu" };
       })(),
       { name: "Chủ đề đời sống", detail: "Quiz cuối mỗi chủ đề", done: topicsDone, total: topicIds.length, grade: avg(topicIds), href: "/learn/topics", cta: topicsDone ? "Học tiếp" : "Bắt đầu" },
     ];

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, Moon, Sparkles, Sun, Menu, X, BookOpen, Target, Globe, Gamepad2, BarChart2, FileText, Home, GraduationCap } from "lucide-react";
+import { Flame, Moon, Sparkles, Sun, Menu, X, BookOpen, Target, Globe, Gamepad2, BarChart2, FileText, Home, GraduationCap, MessagesSquare, SpellCheck } from "lucide-react";
 import { useTheme } from "./theme-provider";
 import { UserMenu } from "./UserMenu";
 import { useProgress } from "@/lib/store";
@@ -11,6 +11,8 @@ const NAV = [
   { href: "/", label: "Trang chủ", short: "Trang chủ", Icon: Home },
   { href: "/learn/beginner", label: "Lộ trình mất gốc", short: "Mất gốc", Icon: BookOpen },
   { href: "/learn/school", label: "Học sinh lớp 3–12", short: "Học sinh", Icon: GraduationCap },
+  { href: "/learn/talk", label: "Hội thoại tình huống", short: "Hội thoại", Icon: MessagesSquare, drawerOnly: true },
+  { href: "/learn/mistakes", label: "Lỗi sai hay gặp", short: "Lỗi sai", Icon: SpellCheck, drawerOnly: true },
   { href: "/learn/toeic", label: "Luyện TOEIC", short: "TOEIC", Icon: Target },
   { href: "/learn/topics", label: "Từ vựng theo chủ đề", short: "Chủ đề", Icon: Globe },
   { href: "/games", label: "Mini games", short: "Games", Icon: Gamepad2 },
@@ -52,7 +54,7 @@ export function TopBar() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Logo />
           <nav className="hidden xl:flex items-center gap-0.5" aria-label="Điều hướng chính">
-            {NAV.slice(1).map((n) => (
+            {NAV.slice(1).filter((n) => !("drawerOnly" in n)).map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
