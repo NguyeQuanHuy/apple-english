@@ -41,7 +41,7 @@ function BlockView({ block }: { block: Block }) {
       return (
         <aside className="my-8 flex gap-4 rounded-2xl bg-hl-200/60 dark:bg-hl-300/10 border border-hl-300 dark:border-hl-300/20 p-5">
           {block.emoji && <span className="text-2xl leading-none" aria-hidden="true">{block.emoji}</span>}
-          <p className="text-[17px] leading-relaxed text-navy-900 dark:text-paper-50 font-medium">{block.text}</p>
+          <p className="text-[17px] leading-relaxed text-navy-900 dark:text-paper-50 font-medium whitespace-pre-line">{block.text}</p>
         </aside>
       );
     case "quote":
@@ -65,10 +65,14 @@ function BlockView({ block }: { block: Block }) {
       );
     case "vocab": {
       // Phonics entries like "/th/ không thanh" aren't words; reading them aloud would say "slash"
-      const speakable = /^[A-Za-z][A-Za-z' .,!?-]*$/.test(block.word);
+      // "buy – bought – bought" and "the sun / the moon" are read as a list, not "dash"/"slash"
+      const spoken = block.word.replace(/\s[–/]\s/g, ", ").replace(/…/g, "").replace(/,\s*$/, "").trim();
+      const speakable = /^[A-Za-z0-9$€£][A-Za-z0-9' .,!?:%$€£()-]*$/.test(spoken);
+      // Examples that are Vietnamese notes are not read aloud by an English voice
+      const exampleSpeakable = !!block.example && !/[À-ỹĐđ]/.test(block.example);
       return (
         <div className="flex gap-4 py-4 border-b border-navy-900/[0.08] dark:border-white/10 first-of-type:border-t">
-          {speakable ? <SpeakButton text={block.word} size="md" className="flex-shrink-0 mt-0.5" /> : <span className="w-9 flex-shrink-0" aria-hidden="true" />}
+          {speakable ? <SpeakButton text={spoken} size="md" className="flex-shrink-0 mt-0.5" /> : <span className="w-9 flex-shrink-0" aria-hidden="true" />}
           <div className="min-w-0 flex-1">
             <p className="text-[18px]">
               <span className="font-bold text-navy-900 dark:text-white">{block.word}</span>
@@ -76,8 +80,8 @@ function BlockView({ block }: { block: Block }) {
             </p>
             {block.example && (
               <div className="flex items-start gap-2 mt-1">
-                <p className="text-[16px] italic text-navy-500 dark:text-paper-200 flex-1">{block.example}</p>
-                <SpeakButton text={block.example} size="sm" className="flex-shrink-0" />
+                <p className="text-[16px] italic text-navy-500 dark:text-paper-200 flex-1 whitespace-pre-line">{block.example}</p>
+                {exampleSpeakable && <SpeakButton text={block.example} size="sm" className="flex-shrink-0" />}
               </div>
             )}
           </div>
