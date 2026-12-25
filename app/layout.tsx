@@ -33,6 +33,7 @@ function Footer() {
     { href: "/learn/beginner", label: "Lộ trình mất gốc" },
     { href: "/learn/school", label: "Học sinh lớp 3–12" },
     { href: "/learn/talk", label: "Hội thoại tình huống" },
+    { href: "/learn/reading", label: "Luyện đọc có dịch" },
     { href: "/learn/mistakes", label: "Lỗi sai hay gặp" },
     { href: "/learn/toeic", label: "Luyện TOEIC" },
     { href: "/learn/topics", label: "Từ vựng theo chủ đề" },

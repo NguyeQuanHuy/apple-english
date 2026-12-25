@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, Moon, Sparkles, Sun, Menu, X, BookOpen, Target, Globe, Gamepad2, BarChart2, FileText, Home, GraduationCap, MessagesSquare, SpellCheck } from "lucide-react";
+import { Flame, Moon, Sparkles, Sun, Menu, X, BookOpen, Target, Globe, Gamepad2, BarChart2, FileText, Home, GraduationCap, BookOpenText, MessagesSquare, SpellCheck } from "lucide-react";
 import { useTheme } from "./theme-provider";
 import { UserMenu } from "./UserMenu";
 import { useProgress } from "@/lib/store";
@@ -12,6 +12,7 @@ const NAV = [
   { href: "/learn/beginner", label: "Lộ trình mất gốc", short: "Mất gốc", Icon: BookOpen },
   { href: "/learn/school", label: "Học sinh lớp 3–12", short: "Học sinh", Icon: GraduationCap },
   { href: "/learn/talk", label: "Hội thoại tình huống", short: "Hội thoại", Icon: MessagesSquare, drawerOnly: true },
+  { href: "/learn/reading", label: "Luyện đọc", short: "Luyện đọc", Icon: BookOpenText, drawerOnly: true },
   { href: "/learn/mistakes", label: "Lỗi sai hay gặp", short: "Lỗi sai", Icon: SpellCheck, drawerOnly: true },
   { href: "/learn/toeic", label: "Luyện TOEIC", short: "TOEIC", Icon: Target },
   { href: "/learn/topics", label: "Từ vựng theo chủ đề", short: "Chủ đề", Icon: Globe },
