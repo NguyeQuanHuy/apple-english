@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, Moon, Sparkles, Sun, Menu, X, ChevronDown, Search, BookOpen, Target, Languages, Gamepad2, BarChart2, FileText, Home, GraduationCap, BookOpenText, MessagesSquare, SpellCheck, Compass, PencilRuler, Headphones, AudioLines } from "lucide-react";
+import { Flame, Moon, Sparkles, Sun, Menu, X, ChevronDown, Search, BookOpen, Target, Languages, Gamepad2, BarChart2, FileText, Home, GraduationCap, BookOpenText, MessagesSquare, SpellCheck, Compass, PencilRuler, Headphones, AudioLines, Bot } from "lucide-react";
 import { useTheme } from "./theme-provider";
 import { UserMenu } from "./UserMenu";
 import { LogoMark } from "./logo";
 import { SkinButton } from "./skin-picker";
 import { useProgress } from "@/lib/store";
 import { SearchButton } from "./search-box";
+import { AI_READY } from "@/lib/ai-client";
 import { useEffect, useRef, useState } from "react";
 
 type NavItem = { href: string; label: string; desc?: string; Icon: typeof Home };
@@ -17,6 +18,7 @@ const SKILLS: NavItem[] = [
   { href: "/learn/topics", label: "Từ vựng", desc: "14 chủ đề đời sống", Icon: Languages },
   { href: "/learn/toeic/listening", label: "Nghe", desc: "Câu hỏi và câu đáp", Icon: Headphones },
   { href: "/learn/talk", label: "Nói", desc: "Hội thoại nhập vai", Icon: MessagesSquare },
+  ...(AI_READY ? [{ href: "/learn/chat", label: "Trò chuyện với AI", desc: "Nói tự do, được sửa câu", Icon: Bot }] : []),
   { href: "/learn/reading", label: "Đọc", desc: "Truyện ngắn có dịch", Icon: BookOpenText },
   { href: "/tools/ipa", label: "Phát âm", desc: "Tra phiên âm từng từ", Icon: AudioLines },
   { href: "/learn/mistakes", label: "Lỗi sai hay gặp", desc: "30 lỗi của người Việt", Icon: SpellCheck },

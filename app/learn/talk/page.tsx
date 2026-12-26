@@ -5,6 +5,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { DIALOGUES, dialogueKey, type Dialogue } from "@/data/dialogues";
 import { MISTAKES } from "@/data/mistakes";
 import { useProgress } from "@/lib/store";
+import { AI_READY } from "@/lib/ai-client";
 
 const LEVELS: { id: Dialogue["level"]; title: string; desc: string }[] = [
   { id: "A1", title: "Mới bắt đầu", desc: "Câu ngắn, tình huống ai cũng gặp hằng ngày" },
@@ -73,6 +74,16 @@ export default function TalkIndex() {
           );
         })}
       </div>
+
+      {AI_READY && (
+        <Link href="/learn/chat" className="group mt-14 flex items-center justify-between gap-4 rounded-3xl bg-navy-900 text-white dark:bg-white dark:text-navy-900 p-6 sm:p-8">
+          <span>
+            <span className="block font-display text-2xl font-extrabold mb-1">Muốn nói tự do hơn?</span>
+            <span className="block text-white/75 dark:text-navy-500">Trò chuyện với AI, không có kịch bản. AI đáp lại và sửa câu cho bạn.</span>
+          </span>
+          <ArrowRight className="w-6 h-6 flex-shrink-0 group-hover:translate-x-0.5 transition-transform" />
+        </Link>
+      )}
 
       <Link
         href="/learn/mistakes"

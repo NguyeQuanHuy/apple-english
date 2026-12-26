@@ -1,6 +1,7 @@
 ﻿"use client";
 import { useState } from "react";
 import Link from "next/link";
+import { AI_ERRORS, postAi } from "@/lib/ai-client";
 
 type IPAResult = { words: { word: string; ipa: string }[]; fullIPA: string; explanation: string };
 type GrammarResult = { sentences: { original: string; structure: string; vi: string; errors: string[]; corrected: string | null }[]; summary: string };
@@ -26,9 +27,8 @@ export default function IPAPage() {
     if (!text.trim()) return;
     setLoading(true); setGrammarResult(null);
     try {
-      const res = await fetch("/api/grammar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.trim() }) });
-      setGrammarResult(await res.json());
-    } catch { setGrammarResult({ sentences: [], summary: "Lỗi! Cần API key để phân tích ngữ pháp." }); }
+      setGrammarResult(await postAi<GrammarResult>("/api/grammar", { text: text.trim() }));
+    } catch (e) { setGrammarResult({ sentences: [], summary: AI_ERRORS[e instanceof Error ? e.message : ""] ?? AI_ERRORS.failed }); }
     setLoading(false);
   }
 
