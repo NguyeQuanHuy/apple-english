@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { Flame, Moon, Sparkles, Sun, Menu, X, BookOpen, Target, Globe, Gamepad2, BarChart2, FileText, Home, GraduationCap, BookOpenText, MessagesSquare, SpellCheck } from "lucide-react";
 import { useTheme } from "./theme-provider";
 import { UserMenu } from "./UserMenu";
+import { LogoMark } from "./logo";
 import { useProgress } from "@/lib/store";
 import { useEffect, useState } from "react";
 
@@ -24,12 +25,7 @@ const NAV = [
 function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-apple-500" aria-label="Apple English, về trang chủ">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-        <path d="M17 10.5c-2.4-2.2-8.5-2.6-10.6 2.6-2 5 .6 12.4 4.3 15.3 2 1.6 3.8 1.2 6.3.2 2.5 1 4.3 1.4 6.3-.2 3.7-2.9 6.3-10.3 4.3-15.3-2.1-5.2-8.2-4.8-10.6-2.6Z" fill="#E5484D" />
-        <path d="M17 10.5c.2-3 1.6-5.6 4.2-7" stroke="#22304A" strokeWidth="2" strokeLinecap="round" fill="none" />
-        <path d="M18.3 6.3c2.2-2.6 5.6-2.4 7.4-1.3-1.4 2.2-4.6 3.4-7.4 1.3Z" fill="#2F9E5B" />
-        <path d="M10.8 15.4c.5-1.6 1.7-2.6 3-2.9" stroke="white" strokeOpacity=".6" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-      </svg>
+      <LogoMark size={40} className="flex-shrink-0" />
       <span className="font-display text-[20px] font-extrabold whitespace-nowrap tracking-[-0.01em] text-navy-900 dark:text-white">
         Apple <span className="text-apple-500">English</span>
       </span>
