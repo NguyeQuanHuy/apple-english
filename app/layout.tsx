@@ -3,6 +3,7 @@ import { Baloo_2, Be_Vietnam_Pro, Patrick_Hand } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SKIN_SCRIPT } from "@/lib/skins";
+import { SITE_URL } from "@/lib/site";
 import { TopBar } from "@/components/top-bar";
 import { ReadingProgress } from "@/components/reading-progress";
 import { MobileNav } from "@/components/mobile-nav";
@@ -20,6 +21,7 @@ const hand = Patrick_Hand({ subsets: ["latin", "vietnamese"], weight: "400", var
 const round = Baloo_2({ subsets: ["latin", "vietnamese"], weight: ["700", "800"], variable: "--font-round", display: "swap", preload: false });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Apple English — Học tiếng Anh từ con số 0",
   description: "Nền tảng học tiếng Anh cho người Việt mất gốc. Lộ trình A0→A2, TOEIC, và mini games để học mỗi ngày 10 phút.",
 };
@@ -33,7 +35,9 @@ export const viewport: Viewport = {
 
 function Footer() {
   const learn = [
+    { href: "/level-test", label: "Kiểm tra trình độ" },
     { href: "/learn/beginner", label: "Lộ trình mất gốc" },
+    { href: "/learn/grammar", label: "Ngữ pháp" },
     { href: "/learn/school", label: "Học sinh lớp 3–12" },
     { href: "/learn/talk", label: "Hội thoại tình huống" },
     { href: "/learn/reading", label: "Luyện đọc có dịch" },

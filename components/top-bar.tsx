@@ -1,27 +1,82 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, Moon, Sparkles, Sun, Menu, X, BookOpen, Target, Globe, Gamepad2, BarChart2, FileText, Home, GraduationCap, BookOpenText, MessagesSquare, SpellCheck } from "lucide-react";
+import { Flame, Moon, Sparkles, Sun, Menu, X, ChevronDown, Search, BookOpen, Target, Languages, Gamepad2, BarChart2, FileText, Home, GraduationCap, BookOpenText, MessagesSquare, SpellCheck, Compass, PencilRuler, Headphones, AudioLines } from "lucide-react";
 import { useTheme } from "./theme-provider";
 import { UserMenu } from "./UserMenu";
 import { LogoMark } from "./logo";
 import { SkinButton } from "./skin-picker";
 import { useProgress } from "@/lib/store";
-import { useEffect, useState } from "react";
+import { SearchButton } from "./search-box";
+import { useEffect, useRef, useState } from "react";
 
-const NAV = [
-  { href: "/", label: "Trang chủ", short: "Trang chủ", Icon: Home },
-  { href: "/learn/beginner", label: "Lộ trình mất gốc", short: "Mất gốc", Icon: BookOpen },
-  { href: "/learn/school", label: "Học sinh lớp 3–12", short: "Học sinh", Icon: GraduationCap },
-  { href: "/learn/talk", label: "Hội thoại tình huống", short: "Hội thoại", Icon: MessagesSquare, drawerOnly: true },
-  { href: "/learn/reading", label: "Luyện đọc", short: "Luyện đọc", Icon: BookOpenText, drawerOnly: true },
-  { href: "/learn/mistakes", label: "Lỗi sai hay gặp", short: "Lỗi sai", Icon: SpellCheck, drawerOnly: true },
-  { href: "/learn/toeic", label: "Luyện TOEIC", short: "TOEIC", Icon: Target },
-  { href: "/learn/topics", label: "Từ vựng theo chủ đề", short: "Chủ đề", Icon: Globe },
-  { href: "/games", label: "Mini games", short: "Games", Icon: Gamepad2 },
-  { href: "/dashboard", label: "Tiến độ của tôi", short: "Tiến độ", Icon: BarChart2 },
-  { href: "/blog", label: "Bài viết", short: "Bài viết", Icon: FileText },
+type NavItem = { href: string; label: string; desc?: string; Icon: typeof Home };
+
+const SKILLS: NavItem[] = [
+  { href: "/learn/grammar", label: "Ngữ pháp", desc: "Công thức, ví dụ, lỗi hay gặp", Icon: PencilRuler },
+  { href: "/learn/topics", label: "Từ vựng", desc: "14 chủ đề đời sống", Icon: Languages },
+  { href: "/learn/toeic/listening", label: "Nghe", desc: "Câu hỏi và câu đáp", Icon: Headphones },
+  { href: "/learn/talk", label: "Nói", desc: "Hội thoại nhập vai", Icon: MessagesSquare },
+  { href: "/learn/reading", label: "Đọc", desc: "Truyện ngắn có dịch", Icon: BookOpenText },
+  { href: "/tools/ipa", label: "Phát âm", desc: "Tra phiên âm từng từ", Icon: AudioLines },
+  { href: "/learn/mistakes", label: "Lỗi sai hay gặp", desc: "30 lỗi của người Việt", Icon: SpellCheck },
+  { href: "/games", label: "Mini games", desc: "Mỗi ván khoảng 1 phút", Icon: Gamepad2 },
 ];
+const COURSES: NavItem[] = [
+  { href: "/learn/beginner", label: "Lộ trình mất gốc", Icon: BookOpen },
+  { href: "/learn/toeic", label: "Luyện TOEIC", Icon: Target },
+  { href: "/learn/school", label: "Học sinh lớp 3–12", Icon: GraduationCap },
+];
+const OTHER: NavItem[] = [
+  { href: "/", label: "Trang chủ", Icon: Home },
+  { href: "/level-test", label: "Kiểm tra trình độ", Icon: Compass },
+  { href: "/dashboard", label: "Tiến độ của tôi", Icon: BarChart2 },
+  { href: "/blog", label: "Bài viết", Icon: FileText },
+];
+const TOP = [
+  { href: "/learn/beginner", label: "Lộ trình" },
+  { href: "/learn/toeic", label: "TOEIC" },
+  { href: "/learn/school", label: "Học sinh" },
+  { href: "/blog", label: "Bài viết" },
+  { href: "/level-test", label: "Thử trình độ" },
+];
+
+function SkillsMenu({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const active = pathname === "/learn" || SKILLS.some((s) => pathname.startsWith(s.href));
+  return (
+    <div ref={ref} className="relative">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className={`inline-flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-xl text-[15px] font-semibold whitespace-nowrap transition-colors ${active || open ? "text-navy-900 bg-navy-900/[0.06] dark:text-white dark:bg-white/10" : "text-navy-500 hover:text-navy-900 dark:text-paper-200 dark:hover:text-white"}`}>
+        Kỹ năng <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <ul className="absolute left-0 top-full mt-2 w-[34rem] grid grid-cols-2 gap-1 p-3 rounded-2xl bg-white dark:bg-navy-900 border border-navy-900/10 dark:border-white/15 shadow-[0_24px_60px_-20px_rgba(21,32,51,0.45)]">
+          {SKILLS.map(({ href, label, desc, Icon }) => (
+            <li key={href}>
+              <Link href={href} onClick={() => setOpen(false)} className="flex items-start gap-3 p-3 rounded-xl hover:bg-navy-900/[0.04] dark:hover:bg-white/5">
+                <Icon className="w-5 h-5 mt-0.5 text-apple-500 flex-shrink-0" />
+                <span><span className="block font-bold text-navy-900 dark:text-white">{label}</span><span className="block text-sm text-navy-500 dark:text-paper-200">{desc}</span></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function Logo() {
   return (
@@ -44,36 +99,38 @@ export function TopBar() {
   useEffect(() => setMounted(true), []);
   useEffect(() => setMenuOpen(false), [pathname]);
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : href === "/learn/toeic" && pathname.startsWith("/learn/toeic/listening") ? false : pathname.startsWith(href));
 
   return (
     <>
       <header className="sticky top-0 z-40 backdrop-blur-md bg-[rgb(var(--bg)/0.85)] border-b border-navy-900/[0.07] dark:border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Logo />
-          <nav className="hidden xl:flex items-center gap-0.5" aria-label="Điều hướng chính">
-            {NAV.slice(1).filter((n) => !("drawerOnly" in n)).map((n) => (
+          <nav className="hidden lg:flex items-center gap-0.5" aria-label="Điều hướng chính">
+            <SkillsMenu pathname={pathname} />
+            {TOP.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
                 aria-current={isActive(n.href) ? "page" : undefined}
-                className={`px-3 py-2 rounded-xl text-[15px] font-semibold whitespace-nowrap transition-colors ${
+                className={`${n.href === "/blog" ? "hidden xl:block" : ""} px-2.5 xl:px-3 py-2 rounded-xl text-[15px] font-semibold whitespace-nowrap transition-colors ${
                   isActive(n.href)
                     ? "text-navy-900 bg-navy-900/[0.06] dark:text-white dark:bg-white/10"
                     : "text-navy-500 hover:text-navy-900 dark:text-paper-200 dark:hover:text-white"
                 }`}
               >
-                {n.short}
+                {n.label}
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5">
+            <SearchButton className="p-2 rounded-xl text-navy-700 dark:text-paper-100 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors"><Search className="w-[19px] h-[19px]" /></SearchButton>
             {mounted && (
               <>
-                <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-sm font-bold text-apple-600 dark:text-apple-500 bg-apple-50 dark:bg-apple-500/15" title={`${streak} ngày học liên tiếp`}>
+                <span className="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-sm font-bold text-apple-600 dark:text-apple-500 bg-apple-50 dark:bg-apple-500/15" title={`${streak} ngày học liên tiếp`}>
                   <Flame className="w-4 h-4" fill="currentColor" /> {streak}
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-sm font-bold text-amber-700 dark:text-hl-300 bg-hl-200/70 dark:bg-hl-300/15" title={`${xp} XP tích luỹ`}>
+                <span className="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-sm font-bold text-amber-700 dark:text-hl-300 bg-hl-200/70 dark:bg-hl-300/15" title={`${xp} XP tích luỹ`}>
                   <Sparkles className="w-4 h-4" /> {xp}
                 </span>
               </>
@@ -83,7 +140,7 @@ export function TopBar() {
             {skin !== "ai" && <button onClick={toggle} aria-label={theme === "light" ? "Bật giao diện tối" : "Bật giao diện sáng"} className="p-2 rounded-xl text-navy-500 dark:text-paper-200 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors">
               {theme === "light" ? <Moon className="w-[18px] h-[18px]" /> : <Sun className="w-[18px] h-[18px]" />}
             </button>}
-            <button onClick={() => setMenuOpen(true)} className="xl:hidden p-2 rounded-xl text-navy-700 dark:text-paper-100 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors" aria-label="Mở menu">
+            <button onClick={() => setMenuOpen(true)} className="lg:hidden p-2 rounded-xl text-navy-700 dark:text-paper-100 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors" aria-label="Mở menu">
               <Menu className="w-5 h-5" />
             </button>
           </div>
@@ -113,7 +170,10 @@ export function TopBar() {
               </div>
             )}
             <nav className="flex-1 px-3 py-3 space-y-0.5">
-              {NAV.map(({ href, label, Icon }) => (
+              {[{ title: "", items: OTHER }, { title: "Kỹ năng", items: SKILLS }, { title: "Khoá học", items: COURSES }].map((g) => (
+                <div key={g.title || "main"} className="pb-3">
+                  {g.title && <p className="px-3 pt-2 pb-1 text-sm font-semibold text-navy-400">{g.title}</p>}
+              {g.items.map(({ href, label, Icon }) => (
                 <Link
                   key={href}
                   href={href}
@@ -125,6 +185,8 @@ export function TopBar() {
                   <Icon className="w-[18px] h-[18px]" />
                   {label}
                 </Link>
+              ))}
+                </div>
               ))}
               <SkinButton label className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-semibold text-navy-700 dark:text-paper-100 hover:bg-navy-900/[0.04] dark:hover:bg-white/5" />
             </nav>

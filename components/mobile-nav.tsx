@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, BookOpen, Gamepad2, BarChart2, FileText } from "lucide-react";
+import { Home, BookOpen, LayoutGrid, BarChart2, FileText } from "lucide-react";
 
 const ITEMS = [
   { href: "/", label: "Trang chủ", Icon: Home },
-  { href: "/learn/beginner", label: "Học", Icon: BookOpen },
-  { href: "/games", label: "Games", Icon: Gamepad2 },
+  { href: "/learn/beginner", label: "Lộ trình", Icon: BookOpen },
+  { href: "/learn", label: "Kỹ năng", Icon: LayoutGrid },
   { href: "/dashboard", label: "Tiến độ", Icon: BarChart2 },
   { href: "/blog", label: "Bài viết", Icon: FileText },
 ];
@@ -20,7 +20,7 @@ export function MobileNav() {
     >
       <ul className="grid grid-cols-5">
         {ITEMS.map(({ href, label, Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+          const active = href === "/" ? pathname === "/" : href === "/learn" ? /^\/(learn(?!\/beginner)|games|tools)/.test(pathname) : pathname.startsWith(href);
           return (
             <li key={href}>
               <Link

@@ -10,6 +10,7 @@ import { TOPICS } from "@/data/topics";
 import { SCHOOL_GRADES, unitKey } from "@/data/school";
 import { DIALOGUES, dialogueKey } from "@/data/dialogues";
 import { READINGS, readingKey } from "@/data/readings";
+import { GRAMMAR, grammarKey } from "@/data/grammar";
 
 const PATH_IDS = [...BEGINNER_PATH, ...EXTRA_PATH].flatMap((u) => u.lessonIds);
 
@@ -173,6 +174,10 @@ export default function DashboardPage() {
       (() => {
         const done = DIALOGUES.filter((d) => completed.includes(dialogueKey(d.id))).length;
         return { name: "Hội thoại tình huống", detail: "Nghe và nhập vai từng tình huống", done, total: DIALOGUES.length, href: "/learn/talk", cta: done ? "Luyện tiếp" : "Bắt đầu" };
+      })(),
+      (() => {
+        const done = GRAMMAR.filter((g) => completed.includes(grammarKey(g.slug))).length;
+        return { name: "Ngữ pháp", detail: "Công thức và 3 câu kiểm tra", done, total: GRAMMAR.length, href: "/learn/grammar", cta: done ? "Học tiếp" : "Bắt đầu" };
       })(),
       (() => {
         const done = READINGS.filter((r) => completed.includes(readingKey(r.id))).length;

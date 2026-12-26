@@ -1,0 +1,49 @@
+import { BEGINNER_LESSONS } from "@/data/beginner-lessons";
+import { EXTRA_LESSONS } from "@/data/extra-lessons";
+import { DIALOGUES } from "@/data/dialogues";
+import { GRAMMAR } from "@/data/grammar";
+import { MISTAKES } from "@/data/mistakes";
+import { READINGS } from "@/data/readings";
+import { SCHOOL_GRADES } from "@/data/school";
+import { TOPICS } from "@/data/topics";
+import { POSTS } from "@/lib/blog";
+
+export type Hit = { href: string; title: string; sub: string; kind: string };
+type Entry = Hit & { head: string; body: string };
+
+/** Lower-case, no Vietnamese marks, so "ngu phap" finds "Ngữ pháp". */
+export const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+
+const e = (kind: string, href: string, title: string, sub: string, body = ""): Entry => ({ kind, href, title, sub, head: fold(title), body: fold(`${sub} ${body}`) });
+
+const INDEX: Entry[] = [
+  e("Trang", "/level-test", "Kiểm tra trình độ", "Khoảng 5 phút", "placement level test xep lop"),
+  e("Trang", "/learn/toeic", "Luyện TOEIC", "Từ vựng, đề mini, Part 2, Part 5", "de thi"),
+  e("Trang", "/learn/mistakes", "Lỗi sai người Việt hay mắc", "30 lỗi và cách sửa"),
+  e("Trang", "/tools/ipa", "Tra phiên âm IPA", "Dán một câu, xem phiên âm", "phat am pronunciation"),
+  ...GRAMMAR.map((g) => e("Ngữ pháp", `/learn/grammar/${g.slug}`, g.title, `${g.level} · ${g.en}`, g.forms.join(" "))),
+  ...[...BEGINNER_LESSONS, ...EXTRA_LESSONS].map((l) => e("Bài học", `/learn/beginner/${l.id}`, l.title, l.subtitle)),
+  ...READINGS.map((r) => e("Bài đọc", `/learn/reading/${r.id}`, r.titleEn, r.title, r.words.map((w) => `${w.w} ${w.vi}`).join(" "))),
+  ...DIALOGUES.map((d) => e("Hội thoại", `/learn/talk/${d.id}`, d.title, d.titleEn, d.situation)),
+  ...TOPICS.map((t) => e("Chủ đề", `/learn/topics/${t.id}`, t.title, "Từ vựng theo chủ đề")),
+  ...POSTS.map((p) => e("Bài viết", `/blog/${p.slug}`, p.title, p.summary, (p.tags ?? []).join(" "))),
+  ...SCHOOL_GRADES.flatMap((g) => g.units.map((u) => e("Học sinh", `/learn/school/${g.grade}/${u.id}`, u.title, `Lớp ${g.grade} · ${u.titleEn}`, u.grammar.title))),
+  ...TOPICS.flatMap((t) => [...t.basicVocab, ...t.advancedVocab].map((w) => e("Từ vựng", `/learn/topics/${t.id}`, w.en, `${w.vi} · chủ đề ${t.title}`))),
+  ...MISTAKES.map((m) => e("Lỗi sai", "/learn/mistakes", m.right, `Không nói: ${m.wrong}`)),
+];
+
+export function search(query: string, limit = 12): Hit[] {
+  const q = fold(query.trim());
+  if (!q) return [];
+  const words = q.split(/\s+/);
+  return INDEX.map((x) => {
+    const all = `${x.head} ${x.body}`;
+    if (!words.every((w) => all.includes(w))) return null;
+    const score = x.head === q ? 5 : x.head.startsWith(q) ? 4 : ` ${x.head}`.includes(` ${q}`) ? 3 : words.every((w) => ` ${x.head}`.includes(` ${w}`)) ? 2 : ` ${x.body}`.includes(` ${q}`) ? 1 : 0;
+    return { x, score };
+  })
+    .filter((r): r is { x: Entry; score: number } => r !== null)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((r) => r.x);
+}

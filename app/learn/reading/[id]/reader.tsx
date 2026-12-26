@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { readingKey, readingWordCount, type Reading } from "@/data/readings";
 import { SpeakButton } from "@/components/SpeakButton";
-import { useProgress } from "@/lib/store";
+import { CheckQuiz } from "@/components/check-quiz";
 
 /** Underlines the new words inside one sentence. */
 function Marked({ text, words }: { text: string; words: Reading["words"] }) {
@@ -20,75 +20,6 @@ function Marked({ text, words }: { text: string; words: Reading["words"] }) {
         i % 2 ? <span key={i} className="underline decoration-apple-500/60 decoration-2 underline-offset-4">{p}</span> : p
       )}
     </>
-  );
-}
-
-function Quiz({ r }: { r: Reading }) {
-  const [answers, setAnswers] = useState<(number | null)[]>(() => r.questions.map(() => null));
-  const completed = useProgress((s) => s.completedLessons);
-  const addXp = useProgress((s) => s.addXp);
-  const markLessonComplete = useProgress((s) => s.markLessonComplete);
-  const [earned, setEarned] = useState(0);
-  const score = answers.filter((a, i) => a === r.questions[i].correctIndex).length;
-  const finished = answers.every((a) => a !== null);
-
-  function choose(qi: number, oi: number) {
-    if (answers[qi] !== null) return;
-    const nextAnswers = answers.map((a, i) => (i === qi ? oi : a));
-    setAnswers(nextAnswers);
-    if (nextAnswers.every((a) => a !== null)) {
-      const key = readingKey(r.id);
-      const first = !completed.includes(key);
-      const xp = first ? 15 : 5;
-      setEarned(xp);
-      addXp(xp);
-      if (first) markLessonComplete(key);
-    }
-  }
-
-  return (
-    <section className="mt-12">
-      <h2 className="font-display text-2xl font-extrabold text-navy-900 dark:text-white mb-1">Bạn hiểu đến đâu?</h2>
-      <p className="text-navy-500 dark:text-paper-200 mb-5">Cứ kéo lên đọc lại bài khi cần. Đi tìm câu trả lời cũng là luyện đọc.</p>
-      <ol className="space-y-5">
-        {r.questions.map((q, qi) => {
-          const picked = answers[qi];
-          return (
-            <li key={qi} className="rounded-2xl border-2 border-navy-900/[0.08] dark:border-white/10 bg-white dark:bg-navy-900 p-5">
-              <p className="font-bold text-[17px] text-navy-900 dark:text-white mb-3">{qi + 1}. {q.prompt}</p>
-              <div className="space-y-2">
-                {q.options.map((o, oi) => {
-                  let cls = "border-navy-900/10 dark:border-white/15 text-navy-900 dark:text-white hover:border-navy-900/30 dark:hover:border-white/30";
-                  if (picked !== null && oi === q.correctIndex) cls = "border-leaf-500 bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500";
-                  else if (picked === oi) cls = "border-err-500 bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500";
-                  else if (picked !== null) cls = "border-navy-900/10 dark:border-white/10 text-navy-500 dark:text-paper-200";
-                  return (
-                    <button key={oi} disabled={picked !== null} onClick={() => choose(qi, oi)} className={`w-full text-left px-4 py-3 rounded-xl border-2 font-semibold transition-colors ${cls}`}>
-                      {o}
-                    </button>
-                  );
-                })}
-              </div>
-              <div aria-live="polite">
-                {picked !== null && (
-                  <p className="mt-3 text-[15px] text-navy-700 dark:text-paper-100 leading-relaxed">
-                    <strong className={picked === q.correctIndex ? "text-leaf-700 dark:text-leaf-500" : "text-err-700 dark:text-err-500"}>{picked === q.correctIndex ? "Đúng rồi. " : "Chưa đúng. "}</strong>
-                    {q.explain}
-                  </p>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      {finished && (
-        <div className="mt-6 rounded-3xl bg-leaf-50 dark:bg-leaf-500/15 p-6 text-center" role="status">
-          <p className="font-hand text-apple-500 text-3xl mb-1" style={{ transform: "rotate(-2deg)" }}>Đọc xong rồi!</p>
-          <p className="font-semibold text-navy-900 dark:text-white mb-4">Đúng {score}/{r.questions.length} câu · +{earned} XP</p>
-          <button onClick={() => setAnswers(r.questions.map(() => null))} className="btn-bump-ghost"><RotateCcw className="w-4 h-4" /> Làm lại câu hỏi</button>
-        </div>
-      )}
-    </section>
   );
 }
 
@@ -225,7 +156,7 @@ export function Reader({ r, next }: { r: Reading; next?: { id: string; titleEn: 
         </ul>
       </section>
 
-      <Quiz r={r} />
+      <CheckQuiz questions={r.questions} doneKey={readingKey(r.id)} title="Bạn hiểu đến đâu?" intro="Cứ kéo lên đọc lại bài khi cần. Đi tìm câu trả lời cũng là luyện đọc." doneText="Đọc xong rồi!" />
 
       <Link href={next ? `/learn/reading/${next.id}` : "/learn/talk"} className="group mt-10 flex items-center justify-between gap-4 rounded-2xl bg-navy-900 text-white p-5 dark:bg-white dark:text-navy-900">
         <span>
