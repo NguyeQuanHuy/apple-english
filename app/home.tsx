@@ -13,6 +13,7 @@ import { TOPICS } from "@/data/topics";
 import { POSTS } from "@/lib/blog";
 import { SpeakButton } from "@/components/SpeakButton";
 import dynamic from "next/dynamic";
+import { FlipBook } from "@/components/flip-book";
 import { useTheme } from "@/components/theme-provider";
 import { LevelPicker, SkillGrid, type SkillCount } from "@/components/learn-sections";
 
@@ -27,45 +28,13 @@ function localDateStr(d: Date) {
 
 /* ─────────────────────────── Hero ─────────────────────────── */
 
-function NotebookCorrection() {
-  return (
-    <div className="relative">
-      <div className="oli-paper rounded-[22px] border border-navy-900/10 dark:border-white/10 shadow-[0_24px_60px_-28px_rgba(21,32,51,0.45)] pl-16 pr-6 sm:pr-8 py-8 rotate-[1.2deg]">
-        <p className="text-xs font-semibold text-navy-400 mb-6">Bài tập về nhà · Thứ Hai</p>
-
-        <div className="relative font-hand text-[24px] leading-[48px] sm:text-[34px] sm:leading-[64px] text-navy-700 dark:text-paper-50">
-          <span>She </span>
-          <span className="relative inline-block">
-            go
-            <svg className="absolute left-[-4px] top-1/2 -translate-y-1/2 w-[calc(100%+8px)] h-4 overflow-visible" viewBox="0 0 40 10" preserveAspectRatio="none" aria-hidden="true">
-              <path className="pen-strike" style={{ ["--len" as string]: 48 }} d="M1 6 C 12 3, 26 8, 39 4" stroke="#E5484D" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-            </svg>
-            <span className="pen-word absolute -top-7 sm:-top-9 left-1/2 -translate-x-1/2 text-apple-500 text-[26px] sm:text-[30px] whitespace-nowrap">goes</span>
-          </span>
-          <span> to school every day.</span>
-        </div>
-
-        <div className="pen-note mt-4 flex items-start gap-2 font-hand text-apple-600 text-xl leading-snug" style={{ transform: "rotate(-3deg)" }}>
-          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" className="mt-1 flex-shrink-0"><path d="M3 12 L9 17 L19 4" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <span>She, he, it → động từ thêm -s nhé. Sai lần này, nhớ cả đời!</span>
-        </div>
-
-        <div className="mt-7 flex items-center gap-3 border-t border-dashed border-navy-400/30 pt-4">
-          <SpeakButton text="She goes to school every day." size="md" />
-          <span className="text-sm text-navy-500 dark:text-paper-200">Nghe câu đúng</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function Hero({ nextLesson, hasStarted }: { nextLesson: { id: string; title: string } | null; hasStarted: boolean }) {
   const primaryHref = nextLesson ? `/learn/beginner/${nextLesson.id}` : "/learn/beginner";
   return (
     <section className="relative overflow-hidden">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 md:pt-16 md:pb-20 grid md:grid-cols-[1.15fr_1fr] gap-12 md:gap-12 items-center">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 md:pt-16 md:pb-20 grid lg:grid-cols-[1fr_1.18fr] gap-12 items-center">
         <div>
-          <h1 className="font-display font-extrabold text-navy-900 dark:text-white text-[38px] leading-[1.1] sm:text-[48px] lg:text-[56px] tracking-[-0.025em] mb-5 [text-wrap:balance]">
+          <h1 className="font-display font-extrabold text-navy-900 dark:text-white text-[38px] leading-[1.1] sm:text-[48px] lg:text-[43px] xl:text-[49px] tracking-[-0.025em] mb-5 [text-wrap:balance]">
             Mất gốc tiếng Anh? <span className="whitespace-nowrap">Bắt đầu lại</span>{" "}từ&nbsp;chữ&nbsp;A.
           </h1>
           <p className="text-lg text-navy-500 dark:text-paper-200 leading-relaxed max-w-[34rem] mb-8">
@@ -88,7 +57,7 @@ function Hero({ nextLesson, hasStarted }: { nextLesson: { id: string; title: str
           </div>
           <p className="mt-5 text-sm text-navy-400 dark:text-paper-200/70">Miễn phí, không cần tạo tài khoản để bắt đầu.</p>
         </div>
-        <NotebookCorrection />
+        <FlipBook className="w-full max-w-[600px] mx-auto min-w-0" />
       </div>
     </section>
   );
@@ -438,6 +407,15 @@ export function Home({ n }: { n: SkillCount }) {
       </div>
       {hasStarted && <TodayPanel nextLesson={nextLesson} />}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 mb-20"><LevelPicker /></section>
+      {/* The notebook skin has the book in its hero; the others get it here */}
+      {skin !== "vo" && (
+        <section className="overflow-hidden mb-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-2">
+            <h2 className="font-display text-3xl sm:text-[36px] font-extrabold text-navy-900 dark:text-white tracking-[-0.01em] text-center mb-8">Lật thử vài trang</h2>
+            <FlipBook className="max-w-[640px] mx-auto" />
+          </div>
+        </section>
+      )}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 mb-20">
         <h2 className="font-display text-3xl sm:text-[36px] font-extrabold text-navy-900 dark:text-white tracking-[-0.01em] mb-2">Luyện theo kỹ năng</h2>
         <p className="text-navy-500 dark:text-paper-200 text-lg mb-8 max-w-xl">Yếu phần nào luyện phần đó. Tất cả đều miễn phí.</p>

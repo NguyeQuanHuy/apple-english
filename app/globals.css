@@ -278,3 +278,16 @@
 @keyframes hop { 50% { transform: translateY(-7px); } }
 .hop { animation: hop 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .orb-live, .hop { animation: none; } }
+
+/* ── 3D flip book (components/flip-book.tsx) ── */
+.flip-stage { perspective: 1900px; perspective-origin: 50% 35%; touch-action: pan-y; }
+.flip-3d { transform-style: preserve-3d; }
+.flip-sheet { transform-origin: left center; will-change: transform; }
+.flip-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 18px 40px -22px rgb(10 16 30 / .55), 0 0 0 1px rgb(21 32 51 / .1); }
+.dark .flip-face { box-shadow: 0 18px 40px -22px #000, 0 0 0 1px rgb(255 255 255 / .13); }
+.flip-front { border-radius: 4px 16px 16px 4px; }
+.flip-back { border-radius: 16px 4px 4px 16px; transform: rotateY(180deg); }
+/* Gutter shadow by the spine, plus shading that deepens while the sheet is in the air */
+.flip-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.flip-front::after { background: linear-gradient(90deg, rgb(10 16 30 / .2), transparent 13%), linear-gradient(270deg, rgb(10 16 30 / calc(var(--lift, 0) * .34)), rgb(255 255 255 / calc(var(--lift, 0) * .16)) 55%, rgb(10 16 30 / calc(var(--lift, 0) * .22))); }
+.flip-back::after { background: linear-gradient(270deg, rgb(10 16 30 / .2), transparent 13%), linear-gradient(90deg, rgb(10 16 30 / calc(var(--lift, 0) * .34)), rgb(255 255 255 / calc(var(--lift, 0) * .16)) 55%, rgb(10 16 30 / calc(var(--lift, 0) * .22))); }
