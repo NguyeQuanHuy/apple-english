@@ -106,14 +106,14 @@ function Round({ items, mode, onDone }: { items: Part5Item[]; mode: Mode; onDone
       </div>
       <div className="flex gap-1.5 mb-6" aria-hidden="true">
         {items.map((_, i) => (
-          <span key={i} className={`h-2 flex-1 rounded-full ${i < results.length ? (results[i] ? "bg-leaf-500" : "bg-apple-500") : i === idx ? "bg-navy-900/40 dark:bg-white/40" : "bg-navy-900/[0.08] dark:bg-white/10"}`} />
+          <span key={i} className={`h-2 flex-1 rounded-full ${i < results.length ? (results[i] ? "bg-leaf-500" : "bg-err-500") : i === idx ? "bg-navy-900/40 dark:bg-white/40" : "bg-navy-900/[0.08] dark:bg-white/10"}`} />
         ))}
       </div>
 
       <div className="rounded-3xl bg-white dark:bg-navy-900 border border-navy-900/[0.08] dark:border-white/10 p-6 sm:p-8 mb-5">
         <p className="font-display text-xl sm:text-2xl font-bold leading-relaxed text-navy-900 dark:text-white">
           {before}
-          <span className={`inline-block min-w-[5ch] mx-1 px-1 text-center border-b-[3px] ${!reveal ? "border-navy-900/40 dark:border-white/40 text-transparent" : ok ? "border-leaf-500 text-leaf-600 dark:text-leaf-500" : "border-apple-500 text-apple-600 dark:text-apple-500"}`}>
+          <span className={`inline-block min-w-[5ch] mx-1 px-1 text-center border-b-[3px] ${!reveal ? "border-navy-900/40 dark:border-white/40 text-transparent" : ok ? "border-leaf-500 text-leaf-600 dark:text-leaf-500" : "border-err-500 text-err-600 dark:text-err-500"}`}>
             {reveal ? q.options[q.correctIndex] : "____"}
           </span>
           {after}
@@ -126,7 +126,7 @@ function Round({ items, mode, onDone }: { items: Part5Item[]; mode: Mode; onDone
           const isPicked = picked === i;
           let cls = "border-navy-900/10 dark:border-white/15 bg-white dark:bg-navy-900 text-navy-900 dark:text-white hover:border-navy-900/30 dark:hover:border-white/30";
           if (reveal && isAns) cls = "border-leaf-500 bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500";
-          else if (reveal && isPicked) cls = "border-apple-500 bg-apple-50 dark:bg-apple-500/15 text-apple-700 dark:text-apple-500";
+          else if (reveal && isPicked) cls = "border-err-500 bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500";
           else if (reveal) cls = "border-navy-900/10 dark:border-white/10 bg-white dark:bg-navy-900 text-navy-400 opacity-60";
           return (
             <button key={i} disabled={reveal} onClick={() => choose(i)} className={`flex items-center gap-3 p-4 rounded-2xl border-2 text-left font-semibold text-lg transition-colors ${cls}`}>
@@ -141,8 +141,8 @@ function Round({ items, mode, onDone }: { items: Part5Item[]; mode: Mode; onDone
 
       {reveal && (
         <div className="mt-5">
-          <div className={`rounded-2xl p-4 ${ok ? "bg-leaf-50 dark:bg-leaf-500/15" : "bg-apple-50 dark:bg-apple-500/15"}`}>
-            <p className={`font-bold mb-1 ${ok ? "text-leaf-700 dark:text-leaf-500" : "text-apple-700 dark:text-apple-500"}`}>
+          <div className={`rounded-2xl p-4 ${ok ? "bg-leaf-50 dark:bg-leaf-500/15" : "bg-err-50 dark:bg-err-500/15"}`}>
+            <p className={`font-bold mb-1 ${ok ? "text-leaf-700 dark:text-leaf-500" : "text-err-700 dark:text-err-500"}`}>
               {ok ? "Chính xác!" : `Chưa đúng. Đáp án là ${LETTERS[q.correctIndex]}: ${q.options[q.correctIndex]}`}
             </p>
             <p className="text-[15px] text-navy-700 dark:text-paper-100 leading-relaxed">{q.explain}</p>
@@ -220,13 +220,13 @@ export default function Part5Page() {
                   >
                     <div className="flex items-baseline justify-between gap-3 mb-1">
                       <span className="font-bold text-lg text-navy-900 dark:text-white group-hover:text-apple-600 dark:group-hover:text-apple-500 transition-colors">{c.title}</span>
-                      <span className={`text-sm font-bold tabular-nums ${pct === null ? "text-navy-400" : pct >= 80 ? "text-leaf-600 dark:text-leaf-500" : pct >= 50 ? "text-amber-700 dark:text-hl-300" : "text-apple-600 dark:text-apple-500"}`}>
+                      <span className={`text-sm font-bold tabular-nums ${pct === null ? "text-navy-400" : pct >= 80 ? "text-leaf-600 dark:text-leaf-500" : pct >= 50 ? "text-amber-700 dark:text-hl-300" : "text-err-600 dark:text-err-500"}`}>
                         {pct === null ? "Chưa luyện" : `${pct}% đúng`}
                       </span>
                     </div>
                     <p className="text-[15px] text-navy-500 dark:text-paper-200 mb-3">{c.desc}</p>
                     <div className="h-1.5 rounded-full bg-navy-900/[0.07] dark:bg-white/10 overflow-hidden mb-2" aria-hidden="true">
-                      <div className={`h-full rounded-full ${pct === null ? "" : pct >= 80 ? "bg-leaf-500" : pct >= 50 ? "bg-hl-300" : "bg-apple-500"}`} style={{ width: `${pct ?? 0}%` }} />
+                      <div className={`h-full rounded-full ${pct === null ? "" : pct >= 80 ? "bg-leaf-500" : pct >= 50 ? "bg-hl-300" : "bg-err-500"}`} style={{ width: `${pct ?? 0}%` }} />
                     </div>
                     <p className="text-sm text-navy-400 flex items-center justify-between">
                       <span>{s ? `${s.total} lần trả lời` : `${count} câu`}</span>

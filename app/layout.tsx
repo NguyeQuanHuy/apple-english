@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Patrick_Hand } from "next/font/google";
+import { Baloo_2, Be_Vietnam_Pro, Patrick_Hand } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SKIN_SCRIPT } from "@/lib/skins";
 import { TopBar } from "@/components/top-bar";
 import { ReadingProgress } from "@/components/reading-progress";
 import { MobileNav } from "@/components/mobile-nav";
@@ -15,6 +16,8 @@ const sans = Be_Vietnam_Pro({
 });
 // Patrick Hand: only for the teacher's red-pen corrections
 const hand = Patrick_Hand({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-hand", display: "swap" });
+// Baloo 2: rounded headings for the "game" and "friendly" skins; only downloaded when one of them is on
+const round = Baloo_2({ subsets: ["latin", "vietnamese"], weight: ["700", "800"], variable: "--font-round", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   title: "Apple English — Học tiếng Anh từ con số 0",
@@ -83,7 +86,8 @@ function Footer() {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${sans.variable} ${hand.variable}`} suppressHydrationWarning>
+    <html lang="vi" className={`${sans.variable} ${hand.variable} ${round.variable}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: SKIN_SCRIPT }} /></head>
       <body className="font-sans min-h-screen flex flex-col">
         <ThemeProvider>
           <ReadingProgress />

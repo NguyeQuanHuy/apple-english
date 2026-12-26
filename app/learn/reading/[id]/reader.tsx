@@ -60,7 +60,7 @@ function Quiz({ r }: { r: Reading }) {
                 {q.options.map((o, oi) => {
                   let cls = "border-navy-900/10 dark:border-white/15 text-navy-900 dark:text-white hover:border-navy-900/30 dark:hover:border-white/30";
                   if (picked !== null && oi === q.correctIndex) cls = "border-leaf-500 bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500";
-                  else if (picked === oi) cls = "border-apple-500 bg-apple-50 dark:bg-apple-500/15 text-apple-700 dark:text-apple-500";
+                  else if (picked === oi) cls = "border-err-500 bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500";
                   else if (picked !== null) cls = "border-navy-900/10 dark:border-white/10 text-navy-500 dark:text-paper-200";
                   return (
                     <button key={oi} disabled={picked !== null} onClick={() => choose(qi, oi)} className={`w-full text-left px-4 py-3 rounded-xl border-2 font-semibold transition-colors ${cls}`}>
@@ -72,7 +72,7 @@ function Quiz({ r }: { r: Reading }) {
               <div aria-live="polite">
                 {picked !== null && (
                   <p className="mt-3 text-[15px] text-navy-700 dark:text-paper-100 leading-relaxed">
-                    <strong className={picked === q.correctIndex ? "text-leaf-700 dark:text-leaf-500" : "text-apple-700 dark:text-apple-500"}>{picked === q.correctIndex ? "Đúng rồi. " : "Chưa đúng. "}</strong>
+                    <strong className={picked === q.correctIndex ? "text-leaf-700 dark:text-leaf-500" : "text-err-700 dark:text-err-500"}>{picked === q.correctIndex ? "Đúng rồi. " : "Chưa đúng. "}</strong>
                     {q.explain}
                   </p>
                 )}

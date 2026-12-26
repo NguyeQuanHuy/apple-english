@@ -84,8 +84,8 @@ export default function ResetPasswordPage() {
                 <label htmlFor="confirm-pw" className="block text-sm font-semibold text-navy-700 dark:text-paper-100 mb-1.5">Nhập lại mật khẩu</label>
                 <input id="confirm-pw" type={show ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputCls} />
               </div>
-              {error && <p role="alert" className="text-[15px] text-apple-700 dark:text-apple-500 bg-apple-50 dark:bg-apple-500/15 rounded-xl px-4 py-3">{error}</p>}
-              <button type="submit" disabled={saving} className="w-full h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-apple-500 hover:bg-apple-600 text-white font-bold shadow-[0_4px_0_0_#A51F25] active:shadow-none active:translate-y-1 transition-all disabled:opacity-60">
+              {error && <p role="alert" className="text-[15px] text-err-700 dark:text-err-500 bg-err-50 dark:bg-err-500/15 rounded-xl px-4 py-3">{error}</p>}
+              <button type="submit" disabled={saving} className="w-full h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-apple-500 hover:bg-apple-600 text-white font-bold shadow-press active:shadow-none active:translate-y-1 transition-all disabled:opacity-60">
                 {saving && <Loader2 className="w-5 h-5 animate-spin" />} Lưu mật khẩu mới
               </button>
             </form>

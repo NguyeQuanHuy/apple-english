@@ -5,6 +5,7 @@ import { Flame, Moon, Sparkles, Sun, Menu, X, BookOpen, Target, Globe, Gamepad2,
 import { useTheme } from "./theme-provider";
 import { UserMenu } from "./UserMenu";
 import { LogoMark } from "./logo";
+import { SkinButton } from "./skin-picker";
 import { useProgress } from "@/lib/store";
 import { useEffect, useState } from "react";
 
@@ -27,14 +28,14 @@ function Logo() {
     <Link href="/" className="flex items-center gap-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-apple-500" aria-label="Apple English, về trang chủ">
       <LogoMark size={40} className="flex-shrink-0" />
       <span className="font-display text-[20px] font-extrabold whitespace-nowrap tracking-[-0.01em] text-navy-900 dark:text-white">
-        Apple <span className="text-apple-500">English</span>
+        Apple <span className="text-[#E5484D]">English</span>
       </span>
     </Link>
   );
 }
 
 export function TopBar() {
-  const { theme, toggle } = useTheme();
+  const { theme, toggle, skin } = useTheme();
   const pathname = usePathname() || "/";
   const xp = useProgress((s) => s.xp);
   const streak = useProgress((s) => s.streak);
@@ -78,9 +79,10 @@ export function TopBar() {
               </>
             )}
             <UserMenu />
-            <button onClick={toggle} aria-label={theme === "light" ? "Bật giao diện tối" : "Bật giao diện sáng"} className="p-2 rounded-xl text-navy-500 dark:text-paper-200 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors">
+            <SkinButton className="hidden sm:inline-flex p-2 rounded-xl text-navy-500 dark:text-paper-200 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors" />
+            {skin !== "ai" && <button onClick={toggle} aria-label={theme === "light" ? "Bật giao diện tối" : "Bật giao diện sáng"} className="p-2 rounded-xl text-navy-500 dark:text-paper-200 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors">
               {theme === "light" ? <Moon className="w-[18px] h-[18px]" /> : <Sun className="w-[18px] h-[18px]" />}
-            </button>
+            </button>}
             <button onClick={() => setMenuOpen(true)} className="xl:hidden p-2 rounded-xl text-navy-700 dark:text-paper-100 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors" aria-label="Mở menu">
               <Menu className="w-5 h-5" />
             </button>
@@ -124,6 +126,7 @@ export function TopBar() {
                   {label}
                 </Link>
               ))}
+              <SkinButton label className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-semibold text-navy-700 dark:text-paper-100 hover:bg-navy-900/[0.04] dark:hover:bg-white/5" />
             </nav>
           </div>
         </div>

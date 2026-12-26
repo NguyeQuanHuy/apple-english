@@ -53,8 +53,8 @@ function BlockView({ block }: { block: Block }) {
     case "compare":
       return (
         <div className="my-8 grid sm:grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-apple-50 dark:bg-apple-500/10 border border-apple-100 dark:border-apple-500/25 p-5">
-            <p className="text-sm font-bold text-apple-700 dark:text-apple-500 mb-2">{block.leftLabel || "Chưa đúng"}</p>
+          <div className="rounded-2xl bg-err-50 dark:bg-err-500/10 border border-err-100 dark:border-err-500/25 p-5">
+            <p className="text-sm font-bold text-err-700 dark:text-err-500 mb-2">{block.leftLabel || "Chưa đúng"}</p>
             <p className="text-[16px] leading-relaxed text-navy-700 dark:text-paper-100">{block.left}</p>
           </div>
           <div className="rounded-2xl bg-leaf-50 dark:bg-leaf-500/10 border border-leaf-100 dark:border-leaf-500/25 p-5">
@@ -141,7 +141,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <aside className="mt-14 rounded-3xl bg-navy-900 dark:bg-white/[0.06] text-white p-6 sm:p-8">
           <p className="font-display text-2xl font-extrabold mb-2">{practice.title}</p>
           <p className="text-white/70 mb-6">{practice.desc}</p>
-          <Link href={practice.href} className="inline-flex items-center gap-2 bg-apple-500 hover:bg-apple-600 text-white font-bold px-6 py-3.5 rounded-2xl shadow-[0_4px_0_0_#A51F25] active:shadow-none active:translate-y-1 transition-all">
+          <Link href={practice.href} className="inline-flex items-center gap-2 bg-apple-500 hover:bg-apple-600 text-white font-bold px-6 py-3.5 rounded-2xl shadow-press active:shadow-none active:translate-y-1 transition-all">
             {practice.cta} <ArrowRight className="w-4 h-4" />
           </Link>
         </aside>

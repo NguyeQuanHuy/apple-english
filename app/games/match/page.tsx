@@ -126,7 +126,7 @@ function Game({ onReplay }: { onReplay: () => void }) {
         statUrgent={timeLeft <= 10}
       />
       <div className="h-2 rounded-full bg-navy-900/[0.07] dark:bg-white/10 overflow-hidden mb-6" aria-hidden="true">
-        <div className={`h-full rounded-full transition-all duration-1000 ease-linear ${timeLeft <= 10 ? "bg-apple-500" : "bg-navy-900 dark:bg-white"}`} style={{ width: `${(timeLeft / TIME) * 100}%` }} />
+        <div className={`h-full rounded-full transition-all duration-1000 ease-linear ${timeLeft <= 10 ? "bg-err-500" : "bg-navy-900 dark:bg-white"}`} style={{ width: `${(timeLeft / TIME) * 100}%` }} />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <ul className="space-y-2.5" aria-label="Tiếng Anh">
@@ -148,7 +148,7 @@ function Game({ onReplay }: { onReplay: () => void }) {
                     done
                       ? "border-transparent bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500 opacity-60"
                       : isWrong
-                      ? "border-apple-500 bg-apple-50 dark:bg-apple-500/15 text-apple-700 dark:text-apple-500 animate-wiggle"
+                      ? "border-err-500 bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500 animate-wiggle"
                       : picked
                       ? "border-navy-900 dark:border-white bg-navy-900 dark:bg-white text-white dark:text-navy-900"
                       : "border-navy-900/10 dark:border-white/15 bg-white dark:bg-navy-900 text-navy-900 dark:text-white hover:border-navy-900/30 dark:hover:border-white/30"
@@ -178,7 +178,7 @@ function Game({ onReplay }: { onReplay: () => void }) {
                     done
                       ? "border-transparent bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500 opacity-60"
                       : isWrong
-                      ? "border-apple-500 bg-apple-50 dark:bg-apple-500/15 text-apple-700 dark:text-apple-500 animate-wiggle"
+                      ? "border-err-500 bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500 animate-wiggle"
                       : picked
                       ? "border-navy-900 dark:border-white bg-navy-900 dark:bg-white text-white dark:text-navy-900"
                       : "border-navy-900/10 dark:border-white/15 bg-white dark:bg-navy-900 text-navy-700 dark:text-paper-100 hover:border-navy-900/30 dark:hover:border-white/30"

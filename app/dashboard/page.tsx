@@ -303,7 +303,7 @@ export default function DashboardPage() {
                     </div>
                     <p className="text-right">
                       <span className="block font-bold text-lg tabular-nums text-navy-900 dark:text-white">{h.score}/{h.total}</span>
-                      <span className={`block text-sm font-semibold ${pct >= 80 ? "text-leaf-600 dark:text-leaf-500" : pct >= 50 ? "text-amber-700 dark:text-hl-300" : "text-apple-600 dark:text-apple-500"}`}>{pct}%</span>
+                      <span className={`block text-sm font-semibold ${pct >= 80 ? "text-leaf-600 dark:text-leaf-500" : pct >= 50 ? "text-amber-700 dark:text-hl-300" : "text-err-600 dark:text-err-500"}`}>{pct}%</span>
                     </p>
                   </Link>
                 </li>

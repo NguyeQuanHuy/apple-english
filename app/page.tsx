@@ -12,6 +12,12 @@ const BEGINNER_PATH = [...A1_PATH, ...EXTRA_PATH];
 import { TOPICS } from "@/data/topics";
 import { POSTS } from "@/lib/blog";
 import { SpeakButton } from "@/components/SpeakButton";
+import dynamic from "next/dynamic";
+import { useTheme } from "@/components/theme-provider";
+import { SkinGrid } from "@/components/skin-picker";
+
+// Each extra skin has its own hero; loaded only when that skin is on
+const SkinHero = dynamic(() => import("@/components/skin-heroes").then((m) => m.SkinHero), { ssr: false, loading: () => <div className="min-h-[560px]" /> });
 
 const DAILY_GOAL = 30; // XP per day
 
@@ -68,7 +74,7 @@ function Hero({ nextLesson, hasStarted }: { nextLesson: { id: string; title: str
           <div className="flex flex-col sm:flex-row gap-3">
             <Link
               href={primaryHref}
-              className="group inline-flex items-center justify-center gap-2 bg-apple-500 hover:bg-apple-600 text-white font-bold px-7 py-4 rounded-2xl shadow-[0_4px_0_0_#A51F25] active:shadow-none active:translate-y-1 transition-all focus-visible:outline focus-visible:outline-4 focus-visible:outline-apple-100"
+              className="group inline-flex items-center justify-center gap-2 bg-apple-500 hover:bg-apple-600 text-white font-bold px-7 py-4 rounded-2xl shadow-press active:shadow-none active:translate-y-1 transition-all focus-visible:outline focus-visible:outline-4 focus-visible:outline-apple-100"
             >
               {hasStarted && nextLesson ? "Học tiếp bài hôm nay" : "Học bài đầu tiên"}
               <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
@@ -204,7 +210,7 @@ function TodayPanel({ nextLesson }: { nextLesson: { id: string; title: string; s
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 -mt-2 mb-16">
-      <div className="grid lg:grid-cols-[1.4fr_1fr] gap-4">
+      <div className="grid lg:grid-cols-[1.4fr_1fr] gap-4 [&>*]:min-w-0">
         <div className="rounded-3xl bg-white dark:bg-navy-900 border border-navy-900/[0.08] dark:border-white/10 p-6 sm:p-7">
           <div className="flex items-start gap-5 mb-6">
             <GoalRing value={todayXp} goal={DAILY_GOAL} />
@@ -399,7 +405,7 @@ function FinalCta({ href }: { href: string }) {
           <h2 className="font-display text-3xl font-extrabold text-navy-900 dark:text-white mb-2">Trang vở đầu tiên đang chờ bạn.</h2>
           <p className="text-navy-500 dark:text-paper-200 text-lg">Học xong một bài hôm nay là bạn đã giỏi hơn hôm qua.</p>
         </div>
-        <Link href={href} className="inline-flex items-center justify-center gap-2 bg-apple-500 hover:bg-apple-600 text-white font-bold px-7 py-4 rounded-2xl shadow-[0_4px_0_0_#A51F25] active:shadow-none active:translate-y-1 transition-all whitespace-nowrap">
+        <Link href={href} className="inline-flex items-center justify-center gap-2 bg-apple-500 hover:bg-apple-600 text-white font-bold px-7 py-4 rounded-2xl shadow-press active:shadow-none active:translate-y-1 transition-all whitespace-nowrap">
           Học ngay <ArrowRight size={18} />
         </Link>
       </div>
@@ -415,6 +421,8 @@ export default function HomePage() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  const { skin } = useTheme();
+
   const completed = mounted ? completedLessons : [];
   const hasStarted = mounted && (xp > 0 || completedLessons.length > 0);
 
@@ -428,9 +436,16 @@ export default function HomePage() {
 
   return (
     <div className="pb-20 md:pb-0">
-      <Hero nextLesson={nextLesson} hasStarted={hasStarted} />
+      <div className="hero-slot">
+        {skin === "vo" ? <Hero nextLesson={nextLesson} hasStarted={hasStarted} /> : <SkinHero skin={skin} startHref={startHref} hasStarted={hasStarted} completed={completed} />}
+      </div>
       {mounted && <TodayPanel nextLesson={nextLesson} />}
       <LearningSection completed={completed} />
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 mb-20">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-white mb-1">Chọn phong cách bạn thích</h2>
+        <p className="text-navy-500 dark:text-paper-200 mb-6">Bấm là đổi ngay cho cả web. Tiến độ học giữ nguyên.</p>
+        <SkinGrid />
+      </section>
       <Promises />
       <BlogStrip />
       <FinalCta href={startHref} />

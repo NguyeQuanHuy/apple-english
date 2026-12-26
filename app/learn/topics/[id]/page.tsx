@@ -229,7 +229,7 @@ function QuizRunner({ questions, topicId, nextTopic }: { questions: QuizQ[]; top
           <button onClick={retry} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3 rounded-2xl border-2 border-navy-900/10 dark:border-white/15 text-navy-700 dark:text-paper-50 hover:bg-navy-900/[0.04] dark:hover:bg-white/5">
             <RotateCcw className="w-4 h-4" /> Làm lại
           </button>
-          <Link href={`/learn/topics/${nextTopic.id}`} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3 rounded-2xl bg-apple-500 hover:bg-apple-600 text-white shadow-[0_4px_0_0_#A51F25] active:shadow-none active:translate-y-1 transition-all">
+          <Link href={`/learn/topics/${nextTopic.id}`} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3 rounded-2xl bg-apple-500 hover:bg-apple-600 text-white shadow-press active:shadow-none active:translate-y-1 transition-all">
             Chủ đề tiếp: {nextTopic.emoji} {nextTopic.title} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -256,7 +256,7 @@ function QuizRunner({ questions, topicId, nextTopic }: { questions: QuizQ[]; top
           let state = "border-navy-900/10 dark:border-white/15 bg-white dark:bg-navy-900 hover:border-navy-900/30 dark:hover:border-white/30";
           let badge = "bg-navy-900/[0.06] dark:bg-white/10 text-navy-700 dark:text-paper-100";
           if (reveal && isAns) { state = "border-leaf-500 bg-leaf-50 dark:bg-leaf-500/15"; badge = "bg-leaf-500 text-white"; }
-          else if (reveal && isPicked) { state = "border-apple-500 bg-apple-50 dark:bg-apple-500/15"; badge = "bg-apple-500 text-white"; }
+          else if (reveal && isPicked) { state = "border-err-500 bg-err-50 dark:bg-err-500/15"; badge = "bg-err-500 text-white"; }
           else if (reveal) { state = "border-navy-900/10 dark:border-white/10 bg-white dark:bg-navy-900 opacity-50"; }
           else if (isPicked) { state = "border-navy-900 dark:border-white bg-white dark:bg-navy-900"; badge = "bg-navy-900 text-white dark:bg-white dark:text-navy-900"; }
           return (
@@ -276,7 +276,7 @@ function QuizRunner({ questions, topicId, nextTopic }: { questions: QuizQ[]; top
       </div>
 
       {reveal && (
-        <div className={`mt-4 p-4 rounded-2xl ${isCorrect ? "bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500" : "bg-apple-50 dark:bg-apple-500/15 text-apple-700 dark:text-apple-500"}`}>
+        <div className={`mt-4 p-4 rounded-2xl ${isCorrect ? "bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500" : "bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500"}`}>
           <p className="font-bold">{isCorrect ? "Chính xác!" : `Chưa đúng. Đáp án là ${String.fromCharCode(65 + q.correctIndex)}: ${q.options[q.correctIndex]}`}</p>
           {q.explain && <p className="text-[15px] mt-1 text-navy-700 dark:text-paper-100">{q.explain}</p>}
         </div>
@@ -284,7 +284,7 @@ function QuizRunner({ questions, topicId, nextTopic }: { questions: QuizQ[]; top
 
       <div className="mt-6 flex justify-end">
         {!reveal ? (
-          <button onClick={submit} disabled={picked === null} className="font-bold px-7 py-3.5 rounded-2xl bg-apple-500 hover:bg-apple-600 text-white shadow-[0_4px_0_0_#A51F25] active:shadow-none active:translate-y-1 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none">
+          <button onClick={submit} disabled={picked === null} className="font-bold px-7 py-3.5 rounded-2xl bg-apple-500 hover:bg-apple-600 text-white shadow-press active:shadow-none active:translate-y-1 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none">
             Kiểm tra
           </button>
         ) : (

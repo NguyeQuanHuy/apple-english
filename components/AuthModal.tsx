@@ -1,4 +1,5 @@
 ﻿"use client";
+import { LogoMark } from "./logo";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, Eye, EyeOff, Loader2, MailCheck, X } from "lucide-react";
@@ -43,18 +44,8 @@ function GoogleIcon() {
   );
 }
 
-function AppleMark() {
-  return (
-    <svg width="40" height="40" viewBox="0 0 34 34" aria-hidden="true">
-      <path d="M17 10.5c-2.4-2.2-8.5-2.6-10.6 2.6-2 5 .6 12.4 4.3 15.3 2 1.6 3.8 1.2 6.3.2 2.5 1 4.3 1.4 6.3-.2 3.7-2.9 6.3-10.3 4.3-15.3-2.1-5.2-8.2-4.8-10.6-2.6Z" fill="#E5484D" />
-      <path d="M17 10.5c.2-3 1.6-5.6 4.2-7" stroke="#22304A" strokeWidth="2" strokeLinecap="round" fill="none" />
-      <path d="M18.3 6.3c2.2-2.6 5.6-2.4 7.4-1.3-1.4 2.2-4.6 3.4-7.4 1.3Z" fill="#2F9E5B" />
-    </svg>
-  );
-}
-
 const inputCls =
-  "w-full h-12 px-4 rounded-xl bg-white dark:bg-navy-900 border-2 border-navy-900/10 dark:border-white/15 text-navy-900 dark:text-white placeholder:text-navy-400 focus:outline-none focus:border-apple-500 transition-colors aria-[invalid=true]:border-apple-500";
+  "w-full h-12 px-4 rounded-xl bg-white dark:bg-navy-900 border-2 border-navy-900/10 dark:border-white/15 text-navy-900 dark:text-white placeholder:text-navy-400 focus:outline-none focus:border-apple-500 transition-colors aria-[invalid=true]:border-err-500";
 
 export function AuthModal({ onClose, initialMode = "login" }: { onClose: () => void; initialMode?: Mode }) {
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -219,7 +210,7 @@ export function AuthModal({ onClose, initialMode = "login" }: { onClose: () => v
                   <ArrowLeft className="w-4 h-4" /> Đăng nhập
                 </button>
               ) : (
-                <div className="mb-4"><AppleMark /></div>
+                <div className="mb-4"><LogoMark size={44} /></div>
               )}
               <h2 id="auth-title" className="font-display text-2xl sm:text-[28px] font-extrabold tracking-[-0.01em] text-navy-900 dark:text-white mb-1.5 pr-8">{title}</h2>
               <p className="text-[15px] text-navy-500 dark:text-paper-200 mb-6">{subtitle}</p>
@@ -318,7 +309,7 @@ export function AuthModal({ onClose, initialMode = "login" }: { onClose: () => v
                 )}
 
                 {error && (
-                  <p role="alert" className="text-[15px] text-apple-700 dark:text-apple-500 bg-apple-50 dark:bg-apple-500/15 rounded-xl px-4 py-3">
+                  <p role="alert" className="text-[15px] text-err-700 dark:text-err-500 bg-err-50 dark:bg-err-500/15 rounded-xl px-4 py-3">
                     {error}
                   </p>
                 )}
@@ -326,7 +317,7 @@ export function AuthModal({ onClose, initialMode = "login" }: { onClose: () => v
                 <button
                   type="submit"
                   disabled={loading !== null}
-                  className="w-full h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-apple-500 hover:bg-apple-600 text-white font-bold shadow-[0_4px_0_0_#A51F25] active:shadow-none active:translate-y-1 transition-all disabled:opacity-60 disabled:shadow-none disabled:translate-y-0"
+                  className="w-full h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-apple-500 hover:bg-apple-600 text-white font-bold shadow-press active:shadow-none active:translate-y-1 transition-all disabled:opacity-60 disabled:shadow-none disabled:translate-y-0"
                 >
                   {loading === "form" && <Loader2 className="w-5 h-5 animate-spin" />}
                   {mode === "login" ? "Đăng nhập" : mode === "register" ? "Tạo tài khoản" : "Gửi liên kết đặt lại"}

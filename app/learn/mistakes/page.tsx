@@ -25,8 +25,8 @@ function MistakeCard({ m }: { m: Mistake }) {
   return (
     <li className="rounded-2xl bg-white dark:bg-navy-900 border border-navy-900/[0.08] dark:border-white/10 p-5">
       <p className="flex items-start gap-2.5 text-[17px] text-navy-500 dark:text-paper-200 mb-2">
-        <span className="w-6 h-6 mt-0.5 rounded-full bg-apple-50 dark:bg-apple-500/15 text-apple-600 dark:text-apple-500 grid place-items-center flex-shrink-0" aria-label="Sai"><X className="w-3.5 h-3.5" strokeWidth={3} /></span>
-        <span className="line-through decoration-apple-500/60 decoration-2">{m.wrong}</span>
+        <span className="w-6 h-6 mt-0.5 rounded-full bg-err-50 dark:bg-err-500/15 text-err-600 dark:text-err-500 grid place-items-center flex-shrink-0" aria-label="Sai"><X className="w-3.5 h-3.5" strokeWidth={3} /></span>
+        <span className="line-through decoration-err-500/60 decoration-2">{m.wrong}</span>
       </p>
       <p className="flex items-start gap-2.5 text-[17px] font-bold text-navy-900 dark:text-white mb-3">
         <span className="w-6 h-6 mt-0.5 rounded-full bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500 grid place-items-center flex-shrink-0" aria-label="Đúng"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>
@@ -105,7 +105,7 @@ function SelfCheck({ onClose }: { onClose: () => void }) {
               const isAns = i === q.correct;
               let cls = "border-navy-900/10 dark:border-white/15 text-navy-900 dark:text-white hover:border-navy-900/30 dark:hover:border-white/30";
               if (picked !== null && isAns) cls = "border-leaf-500 bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500";
-              else if (picked === i) cls = "border-apple-500 bg-apple-50 dark:bg-apple-500/15 text-apple-700 dark:text-apple-500";
+              else if (picked === i) cls = "border-err-500 bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500";
               else if (picked !== null) cls = "border-navy-900/10 dark:border-white/10 text-navy-400 opacity-60";
               return (
                 <button key={i} disabled={picked !== null} onClick={() => choose(i)} className={`w-full text-left p-4 rounded-2xl border-2 text-[17px] font-semibold transition-colors ${cls}`}>
@@ -116,8 +116,8 @@ function SelfCheck({ onClose }: { onClose: () => void }) {
           </div>
           {picked !== null && (
             <div className="mt-4">
-              <div className={`rounded-2xl p-4 ${picked === q.correct ? "bg-leaf-50 dark:bg-leaf-500/15" : "bg-apple-50 dark:bg-apple-500/15"}`}>
-                <p className={`font-bold mb-1 ${picked === q.correct ? "text-leaf-700 dark:text-leaf-500" : "text-apple-700 dark:text-apple-500"}`}>{picked === q.correct ? "Chính xác!" : "Chưa đúng."}</p>
+              <div className={`rounded-2xl p-4 ${picked === q.correct ? "bg-leaf-50 dark:bg-leaf-500/15" : "bg-err-50 dark:bg-err-500/15"}`}>
+                <p className={`font-bold mb-1 ${picked === q.correct ? "text-leaf-700 dark:text-leaf-500" : "text-err-700 dark:text-err-500"}`}>{picked === q.correct ? "Chính xác!" : "Chưa đúng."}</p>
                 <p className="text-[15px] text-navy-700 dark:text-paper-100">{q.m.why}</p>
               </div>
               <div className="mt-4 flex justify-end">

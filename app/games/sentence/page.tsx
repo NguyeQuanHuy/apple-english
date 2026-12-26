@@ -88,7 +88,7 @@ function Game({ onReplay }: { onReplay: () => void }) {
 
       <div
         className={`oli-paper rounded-2xl border-2 min-h-[92px] pl-16 pr-4 py-4 flex flex-wrap gap-2 items-start content-start transition-colors ${
-          state === "right" ? "border-leaf-500" : state === "wrong" ? "border-apple-500" : "border-navy-900/10 dark:border-white/15"
+          state === "right" ? "border-leaf-500" : state === "wrong" ? "border-err-500" : "border-navy-900/10 dark:border-white/15"
         }`}
         aria-label="Câu của bạn"
       >
@@ -131,8 +131,8 @@ function Game({ onReplay }: { onReplay: () => void }) {
         </div>
       )}
       {state === "wrong" && (
-        <div className="mt-5 rounded-2xl bg-apple-50 dark:bg-apple-500/15 p-4">
-          <p className="font-bold text-apple-700 dark:text-apple-500 mb-1">Chưa đúng thứ tự</p>
+        <div className="mt-5 rounded-2xl bg-err-50 dark:bg-err-500/15 p-4">
+          <p className="font-bold text-err-700 dark:text-err-500 mb-1">Chưa đúng thứ tự</p>
           <p className="flex items-center gap-2 text-navy-700 dark:text-paper-100">
             Câu đúng: <span className="font-semibold">{p.target}</span>
             <SpeakButton text={p.target} size="sm" />

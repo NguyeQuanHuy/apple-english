@@ -14,7 +14,7 @@ export function GameHeader({ title, hint, stat, statUrgent }: { title: string; h
           <span
             aria-live="polite"
             className={`px-3 py-1.5 rounded-xl text-sm font-bold tabular-nums transition-colors ${
-              statUrgent ? "bg-apple-500 text-white" : "bg-navy-900/[0.06] dark:bg-white/10 text-navy-700 dark:text-paper-100"
+              statUrgent ? "bg-err-500 text-white" : "bg-navy-900/[0.06] dark:bg-white/10 text-navy-700 dark:text-paper-100"
             }`}
           >
             {stat}
@@ -36,7 +36,7 @@ export function ProgressDots({ total, current, results }: { total: number; curre
           <span
             key={i}
             className={`h-2 flex-1 rounded-full transition-colors ${
-              r === true ? "bg-leaf-500" : r === false ? "bg-apple-500" : i === current ? "bg-navy-900/40 dark:bg-white/40" : "bg-navy-900/[0.08] dark:bg-white/10"
+              r === true ? "bg-leaf-500" : r === false ? "bg-err-500" : i === current ? "bg-navy-900/40 dark:bg-white/40" : "bg-navy-900/[0.08] dark:bg-white/10"
             }`}
           />
         );

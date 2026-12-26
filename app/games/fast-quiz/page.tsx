@@ -104,7 +104,7 @@ function Game({ onReplay }: { onReplay: () => void }) {
       <div className="rounded-3xl bg-white dark:bg-navy-900 border border-navy-900/[0.08] dark:border-white/10 p-6 sm:p-8 mb-5">
         <div className="flex items-center justify-between mb-4">
           <span className="text-sm font-semibold text-navy-400">Từ {idx + 1}/{N}</span>
-          <span className={`w-11 h-11 rounded-full grid place-items-center text-lg font-extrabold tabular-nums transition-colors ${urgent ? "bg-apple-500 text-white" : "bg-navy-900/[0.06] dark:bg-white/10 text-navy-900 dark:text-white"}`} aria-label={`Còn ${t} giây`}>
+          <span className={`w-11 h-11 rounded-full grid place-items-center text-lg font-extrabold tabular-nums transition-colors ${urgent ? "bg-err-500 text-white" : "bg-navy-900/[0.06] dark:bg-white/10 text-navy-900 dark:text-white"}`} aria-label={`Còn ${t} giây`}>
             {reveal ? "–" : t}
           </span>
         </div>
@@ -121,7 +121,7 @@ function Game({ onReplay }: { onReplay: () => void }) {
           const isPicked = picked === i;
           let cls = "border-navy-900/10 dark:border-white/15 bg-white dark:bg-navy-900 text-navy-900 dark:text-white hover:border-navy-900/30 dark:hover:border-white/30";
           if (reveal && isAns) cls = "border-leaf-500 bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500";
-          else if (reveal && isPicked) cls = "border-apple-500 bg-apple-50 dark:bg-apple-500/15 text-apple-700 dark:text-apple-500";
+          else if (reveal && isPicked) cls = "border-err-500 bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500";
           else if (reveal) cls = "border-navy-900/10 dark:border-white/10 bg-white dark:bg-navy-900 text-navy-400 opacity-60";
           return (
             <button key={i} disabled={reveal} onClick={() => answer(i)} className={`flex items-center gap-3 p-4 rounded-2xl border-2 text-left font-semibold transition-colors ${cls}`}>
@@ -136,7 +136,7 @@ function Game({ onReplay }: { onReplay: () => void }) {
 
       {reveal && (
         <div className="mt-5 flex items-center justify-between gap-4">
-          <p className={`font-bold ${picked === q.correctIndex ? "text-leaf-600 dark:text-leaf-500" : "text-apple-600 dark:text-apple-500"}`}>
+          <p className={`font-bold ${picked === q.correctIndex ? "text-leaf-600 dark:text-leaf-500" : "text-err-600 dark:text-err-500"}`}>
             {picked === q.correctIndex ? `Đúng! +${gained} điểm` : picked === null ? "Hết giờ rồi" : "Chưa đúng"}
           </p>
           <button ref={nextRef} onClick={next} className="btn-bump-teal">

@@ -137,7 +137,7 @@ function Quiz({ grade, unit, onFinish }: { grade: number; unit: SchoolUnit; onFi
     <div>
       <div className="flex gap-1.5 mb-6" aria-label={`Câu ${idx + 1} trên ${qs.length}`}>
         {qs.map((_, i) => (
-          <span key={i} className={`h-2 flex-1 rounded-full ${i < results.length ? (results[i] ? "bg-leaf-500" : "bg-apple-500") : i === idx ? "bg-navy-900/40 dark:bg-white/40" : "bg-navy-900/[0.08] dark:bg-white/10"}`} />
+          <span key={i} className={`h-2 flex-1 rounded-full ${i < results.length ? (results[i] ? "bg-leaf-500" : "bg-err-500") : i === idx ? "bg-navy-900/40 dark:bg-white/40" : "bg-navy-900/[0.08] dark:bg-white/10"}`} />
         ))}
       </div>
       <p className="text-sm font-semibold text-navy-400 mb-1">Câu {idx + 1}/{qs.length}</p>
@@ -148,7 +148,7 @@ function Quiz({ grade, unit, onFinish }: { grade: number; unit: SchoolUnit; onFi
           const isPicked = picked === i;
           let cls = "border-navy-900/10 dark:border-white/15 bg-white dark:bg-navy-900 text-navy-900 dark:text-white hover:border-navy-900/30 dark:hover:border-white/30";
           if (reveal && isAns) cls = "border-leaf-500 bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500";
-          else if (reveal && isPicked) cls = "border-apple-500 bg-apple-50 dark:bg-apple-500/15 text-apple-700 dark:text-apple-500";
+          else if (reveal && isPicked) cls = "border-err-500 bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500";
           else if (reveal) cls = "border-navy-900/10 dark:border-white/10 bg-white dark:bg-navy-900 text-navy-400 opacity-60";
           return (
             <button key={i} disabled={reveal} onClick={() => choose(i)} className={`w-full flex items-center gap-3 p-4 rounded-2xl border-2 text-left font-semibold transition-colors ${cls}`}>
@@ -162,8 +162,8 @@ function Quiz({ grade, unit, onFinish }: { grade: number; unit: SchoolUnit; onFi
       </div>
       {reveal && (
         <div className="mt-5">
-          <div className={`rounded-2xl p-4 ${picked === q.correctIndex ? "bg-leaf-50 dark:bg-leaf-500/15" : "bg-apple-50 dark:bg-apple-500/15"}`}>
-            <p className={`font-bold mb-1 ${picked === q.correctIndex ? "text-leaf-700 dark:text-leaf-500" : "text-apple-700 dark:text-apple-500"}`}>
+          <div className={`rounded-2xl p-4 ${picked === q.correctIndex ? "bg-leaf-50 dark:bg-leaf-500/15" : "bg-err-50 dark:bg-err-500/15"}`}>
+            <p className={`font-bold mb-1 ${picked === q.correctIndex ? "text-leaf-700 dark:text-leaf-500" : "text-err-700 dark:text-err-500"}`}>
               {picked === q.correctIndex ? "Chính xác!" : `Chưa đúng. Đáp án: ${q.options[q.correctIndex]}`}
             </p>
             <p className="text-[15px] text-navy-700 dark:text-paper-100">{q.explain}</p>

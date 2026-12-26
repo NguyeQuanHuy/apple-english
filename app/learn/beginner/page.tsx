@@ -43,7 +43,7 @@ function NextLessonCard({ lesson, position, allDone }: { lesson: Lesson; positio
       </ul>
       <Link
         href={`/learn/beginner/${lesson.id}`}
-        className="group inline-flex items-center gap-2 bg-apple-500 hover:bg-apple-600 text-white font-bold px-6 py-3.5 rounded-2xl shadow-[0_4px_0_0_#A51F25] active:shadow-none active:translate-y-1 transition-all focus-visible:outline focus-visible:outline-4 focus-visible:outline-apple-100"
+        className="group inline-flex items-center gap-2 bg-apple-500 hover:bg-apple-600 text-white font-bold px-6 py-3.5 rounded-2xl shadow-press active:shadow-none active:translate-y-1 transition-all focus-visible:outline focus-visible:outline-4 focus-visible:outline-apple-100"
       >
         {allDone ? "Học lại" : position === 1 ? "Bắt đầu bài 1" : "Học bài này"}
         <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />

@@ -9,7 +9,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        display: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-head, var(--font-sans))", "system-ui", "sans-serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["ui-monospace", "monospace"],
         hand: ["var(--font-hand)", "cursive"],
@@ -43,10 +43,13 @@ const config: Config = {
           700: "#155049",
         },
         // Apple English brand (vở ô li palette)
-        apple: { 50: "#FFF1F1", 100: "#FFDCDC", 500: "#E5484D", 600: "#CC2F35", 700: "#A51F25" },
+        // apple / navy / hl come from CSS variables so each skin can restyle them (globals.css)
+        apple: { 50: "rgb(var(--apple-50) / <alpha-value>)", 100: "rgb(var(--apple-100) / <alpha-value>)", 500: "rgb(var(--apple-500) / <alpha-value>)", 600: "rgb(var(--apple-600) / <alpha-value>)", 700: "rgb(var(--apple-700) / <alpha-value>)" },
+        // Fixed red for wrong answers and errors: never changes with the skin
+        err: { 50: "#FFF1F1", 100: "#FFDCDC", 500: "#E5484D", 600: "#CC2F35", 700: "#A51F25" },
         leaf: { 50: "#EDF8F1", 100: "#D3EEDD", 500: "#2F9E5B", 600: "#23814A", 700: "#1A6339" },
-        navy: { 400: "#5B6B85", 500: "#3B4A63", 700: "#22304A", 900: "#152033" },
-        hl: { 200: "#FFF1A8", 300: "#FFE066" },
+        navy: { 400: "rgb(var(--navy-400) / <alpha-value>)", 500: "rgb(var(--navy-500) / <alpha-value>)", 700: "rgb(var(--navy-700) / <alpha-value>)", 900: "rgb(var(--navy-900) / <alpha-value>)" },
+        hl: { 200: "rgb(var(--hl-200) / <alpha-value>)", 300: "rgb(var(--hl-300) / <alpha-value>)" },
         gold: {
           400: "#E8B84A",
           500: "#C89A2E",
@@ -58,11 +61,15 @@ const config: Config = {
       },
       boxShadow: {
         card: "0 1px 0 0 rgba(26,24,20,0.04), 0 4px 12px -2px rgba(26,24,20,0.08)",
+        press: "var(--press)",
         bump: "0 4px 0 0 currentColor",
         bumpsm: "0 3px 0 0 currentColor",
       },
       borderRadius: {
         chunky: "1.25rem",
+        xl: "var(--r-xl)",
+        "2xl": "var(--r-2xl)",
+        "3xl": "var(--r-3xl)",
       },
       keyframes: {
         wiggle: {

@@ -82,7 +82,7 @@ function Game({ onReplay }: { onReplay: () => void }) {
           {it.before}
           <span
             className={`inline-block min-w-[4.5ch] px-2 mx-0.5 text-center border-b-[3px] ${
-              !reveal ? "border-navy-900/40 dark:border-white/40 text-transparent" : ok ? "border-leaf-500 text-leaf-600 dark:text-leaf-500" : "border-apple-500 text-apple-600 dark:text-apple-500"
+              !reveal ? "border-navy-900/40 dark:border-white/40 text-transparent" : ok ? "border-leaf-500 text-leaf-600 dark:text-leaf-500" : "border-err-500 text-err-600 dark:text-err-500"
             }`}
           >
             {reveal ? it.answer : "____"}
@@ -102,7 +102,7 @@ function Game({ onReplay }: { onReplay: () => void }) {
           const isPicked = picked === o;
           let cls = "border-navy-900/10 dark:border-white/15 bg-white dark:bg-navy-900 text-navy-900 dark:text-white hover:border-navy-900/30 dark:hover:border-white/30";
           if (reveal && isAns) cls = "border-leaf-500 bg-leaf-50 dark:bg-leaf-500/15 text-leaf-700 dark:text-leaf-500";
-          else if (reveal && isPicked) cls = "border-apple-500 bg-apple-50 dark:bg-apple-500/15 text-apple-700 dark:text-apple-500";
+          else if (reveal && isPicked) cls = "border-err-500 bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500";
           else if (reveal) cls = "border-navy-900/10 dark:border-white/10 bg-white dark:bg-navy-900 text-navy-400 opacity-60";
           return (
             <button key={o} disabled={reveal} onClick={() => choose(o)} className={`flex items-center gap-3 p-4 rounded-2xl border-2 text-left text-lg font-semibold transition-colors ${cls}`}>
@@ -117,7 +117,7 @@ function Game({ onReplay }: { onReplay: () => void }) {
 
       {reveal && (
         <div className="mt-5 flex items-center justify-between gap-4">
-          <p className={`font-bold ${ok ? "text-leaf-600 dark:text-leaf-500" : "text-apple-600 dark:text-apple-500"}`}>{ok ? "Chính xác!" : `Đáp án đúng là “${it.answer}”`}</p>
+          <p className={`font-bold ${ok ? "text-leaf-600 dark:text-leaf-500" : "text-err-600 dark:text-err-500"}`}>{ok ? "Chính xác!" : `Đáp án đúng là “${it.answer}”`}</p>
           <button ref={nextRef} onClick={next} className="btn-bump-teal">
             {idx < N - 1 ? "Câu tiếp" : "Xem kết quả"} <ArrowRight className="w-4 h-4" />
           </button>

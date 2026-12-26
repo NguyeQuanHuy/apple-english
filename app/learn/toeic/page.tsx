@@ -150,7 +150,7 @@ function TestCard({ t, index, result }: { t: (typeof TOEIC_TESTS)[number]; index
       <div className="mt-auto flex items-center justify-between gap-3">
         {pct !== null ? (
           <p className="text-sm text-navy-500 dark:text-paper-200">
-            Lần gần nhất <span className={`font-bold ${pct >= 80 ? "text-leaf-600 dark:text-leaf-500" : "text-apple-600 dark:text-apple-500"}`}>{result!.score}/{result!.total}</span>
+            Lần gần nhất <span className={`font-bold ${pct >= 80 ? "text-leaf-600 dark:text-leaf-500" : "text-err-600 dark:text-err-500"}`}>{result!.score}/{result!.total}</span>
           </p>
         ) : (
           <p className="text-sm text-navy-400">Chưa làm</p>
@@ -347,7 +347,7 @@ export default function ToeicIndex() {
           </p>
           <Link
             href={next.href}
-            className="group inline-flex items-center gap-4 bg-apple-500 hover:bg-apple-600 text-white pl-6 pr-5 py-4 rounded-2xl shadow-[0_4px_0_0_#A51F25] active:shadow-none active:translate-y-1 transition-all focus-visible:outline focus-visible:outline-4 focus-visible:outline-apple-100"
+            className="group inline-flex items-center gap-4 bg-apple-500 hover:bg-apple-600 text-white pl-6 pr-5 py-4 rounded-2xl shadow-press active:shadow-none active:translate-y-1 transition-all focus-visible:outline focus-visible:outline-4 focus-visible:outline-apple-100"
           >
             <span className="text-left">
               <span className="block font-bold text-base">{next.label}</span>
