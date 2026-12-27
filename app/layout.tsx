@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { SKIN_SCRIPT } from "@/lib/skins";
 import { SITE_URL } from "@/lib/site";
 import { TopBar } from "@/components/top-bar";
+import { LogoMark } from "@/components/logo";
 import { ReadingProgress } from "@/components/reading-progress";
 import { MobileNav } from "@/components/mobile-nav";
 
@@ -57,8 +58,8 @@ function Footer() {
     <footer className="border-t border-navy-900/10 dark:border-white/10 bg-white dark:bg-navy-900 mt-auto mb-16 md:mb-0">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid gap-10 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="font-display text-xl font-extrabold text-navy-900 dark:text-white mb-2">
-            <span className="text-apple-500">Apple</span> English
+          <p className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.03em] text-navy-900 dark:text-white mb-3">
+            <LogoMark size={36} /> Apple English
           </p>
           <p className="text-[15px] text-navy-500 dark:text-paper-200 leading-relaxed max-w-xs">
             Học tiếng Anh miễn phí cho người Việt mất gốc, từ chữ cái đầu tiên đến giao tiếp tự tin.

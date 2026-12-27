@@ -86,8 +86,8 @@ function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-apple-500" aria-label="Apple English, về trang chủ">
       <LogoMark size={40} className="flex-shrink-0" />
-      <span className="font-display text-[20px] font-extrabold whitespace-nowrap tracking-[-0.01em] text-navy-900 dark:text-white">
-        Apple <span className="text-[#E5484D]">English</span>
+      <span className="font-display text-[20px] font-extrabold whitespace-nowrap tracking-[-0.03em] text-navy-900 dark:text-white">
+        Apple English
       </span>
     </Link>
   );
