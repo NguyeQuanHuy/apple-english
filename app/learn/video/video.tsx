@@ -3,14 +3,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, FileUp, Languages, Loader2, Repeat, RotateCcw, X } from "lucide-react";
 import { AuthModal } from "@/components/AuthModal";
 import { SUGGESTED } from "@/data/videos";
-import { AI_ERRORS, CAPTIONS_READY, postPublic } from "@/lib/ai-client";
-import { BATCH, clock, lineAt, parseCaptions, toLines, youtubeId, type Line, type Seg } from "@/lib/captions";
+import { AI_ERRORS, AI_READY, CAPTIONS_READY, postPublic } from "@/lib/ai-client";
+import { BATCH, clock, lineAt, parseCaptions, toLines, youtubeId, type Line } from "@/lib/captions";
 import { supabase } from "@/lib/supabase";
 import { useProgress } from "@/lib/store";
 import { YouTubePlayer, type Player } from "./player";
 import { aiTranslate, deviceTranslator, fallbackWay, findWay, type Translate, type Way } from "./translate";
 
-type Saved = { id: string; title: string; lines: Line[] };
+type Saved = { id: string; title: string; lines: Line[]; auto?: boolean }; // auto: found by us, not pasted
 const STORE = "apple-english-videos";
 const KEEP = 8;
 const SPEEDS = [0.5, 0.75, 1, 1.25];
@@ -142,6 +142,7 @@ function LinkForm({ onOpen }: { onOpen: (id: string) => void }) {
 export function VideoTab() {
   const [id, setId] = useState<string | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
+  const [auto, setAuto] = useState(false);
   const [title, setTitle] = useState("");
   const [saved, setSaved] = useState<Saved[]>([]);
   const [loading, setLoading] = useState(false);
@@ -169,12 +170,10 @@ export function VideoTab() {
     setLoading(true);
     setError("");
     try {
-      const { segs } = await postPublic<{ segs: Seg[] }>("/api/captions", { id: vid });
-      // Same clean-up as pasted text: tags, [Music], entities
-      const got = toLines(segs.flatMap((s) => parseCaptions(`${clockMs(s.t)} --> 0\n${s.text.replace(/\s+/g, " ")}`)));
+      const { lines: got } = await postPublic<{ lines: Line[] }>("/api/captions", { id: vid });
       if (current.current !== vid) return;
-      if (got.length) setLines(got);
-      else setError("nocaptions");
+      setAuto(true);
+      setLines(got);
     } catch (e) {
       if (current.current !== vid) return;
       setError(e instanceof Error ? e.message : "failed");
@@ -205,6 +204,7 @@ export function VideoTab() {
     heard.current = new Set();
     setId(vid);
     setLines(old?.lines ?? []);
+    setAuto(old?.auto ?? false);
     setTitle(old?.title ?? "");
     setActive(-1);
     setLoop(null);
@@ -250,20 +250,24 @@ export function VideoTab() {
   }, []);
 
   // Translate a batch at a time, starting from what is being watched
+  const ours = auto && AI_READY; // translated on the server: no account, nothing to switch on
   const busy = useRef(false);
   const [tick, setTick] = useState(0);
   useEffect(() => {
-    if (!translate || !id || !showVi || viError || busy.current) return;
+    if (!(ours || translate) || !id || !showVi || viError || busy.current) return;
     const from = Math.max(0, active - 1);
-    const device = way?.kind === "device";
+    const device = !ours && way?.kind === "device";
     // On-device is free, so do the whole video. AI turns are limited, so stay just ahead of the viewer.
     let start = lines.findIndex((l, i) => i >= from && (device || i < from + BATCH / 2) && l.vi === undefined);
     if (start < 0 && device) start = lines.findIndex((l) => l.vi === undefined);
     if (start < 0) return;
     const pick: number[] = [];
-    for (let i = start; i < lines.length && pick.length < (device ? 8 : BATCH); i++) if (lines[i].vi === undefined) pick.push(i);
+    const block = Math.floor(start / BATCH);
+    if (ours) for (let i = block * BATCH; i < Math.min(lines.length, (block + 1) * BATCH); i++) pick.push(i);
+    else for (let i = start; i < lines.length && pick.length < (device ? 8 : BATCH); i++) if (lines[i].vi === undefined) pick.push(i);
     busy.current = true;
-    translate(pick.map((i) => lines[i].en))
+    const job = ours ? postPublic<{ vi: string[] }>("/api/captions/vi", { id, block }).then((a) => a.vi) : translate!(pick.map((i) => lines[i].en));
+    job
       .then((vi) => {
         if (current.current === id) setLines((ls) => ls.map((l, i) => (pick.includes(i) ? { ...l, vi: vi[pick.indexOf(i)] ?? "" } : l)));
       })
@@ -275,14 +279,14 @@ export function VideoTab() {
         busy.current = false;
         setTick((n) => n + 1);
       });
-  }, [translate, way, id, lines, active, showVi, viError, tick]);
+  }, [ours, translate, way, id, lines, active, showVi, viError, tick]);
 
   // Remember the video with its subtitles, so opening it again is instant and free
   useEffect(() => {
     if (!id || !lines.length) return;
-    const t = setTimeout(() => writeSaved([{ id, title, lines }, ...readSaved().filter((s) => s.id !== id)]), 600);
+    const t = setTimeout(() => writeSaved([{ id, title, lines, auto }, ...readSaved().filter((s) => s.id !== id)]), 600);
     return () => clearTimeout(t);
-  }, [id, title, lines]);
+  }, [id, title, lines, auto]);
 
   // Keep the spoken line in view, scrolling only the list and never the page
   useEffect(() => {
@@ -361,7 +365,7 @@ export function VideoTab() {
     );
 
   const now = lines[Math.max(active, 0)];
-  const waiting = translate && !viError;
+  const waiting = (ours || translate) && !viError;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-24 md:pb-10">
@@ -399,17 +403,17 @@ export function VideoTab() {
                 <button onClick={() => setShowVi(!showVi)} aria-pressed={showVi} className={`${CHIP} ${showVi ? CHIP_ON : CHIP_OFF}`}><Languages className="w-4 h-4" /> Tiếng Việt</button>
                 <button onClick={() => { const n = SPEEDS[(SPEEDS.indexOf(speed) + SPEEDS.length - 1) % SPEEDS.length]; setSpeed(n); player.current?.setPlaybackRate(n); }} aria-label={`Tốc độ ${speed}, bấm để đổi`} className={`${CHIP} ${speed !== 1 ? CHIP_ON : CHIP_OFF} tabular-nums`}>{String(speed).replace(".", ",")}×</button>
               </div>
-              {showVi && way?.kind === "device" && !translate && (
+              {showVi && !ours && way?.kind === "device" && !translate && (
                 <div className="mt-4 rounded-2xl bg-hl-200/70 dark:bg-hl-300/15 p-4">
                   <p className={`mb-3 ${TEXT}`}>Trình duyệt của bạn dịch được miễn phí. Lần đầu cần tải gói tiếng Việt, những lần sau dùng ngay.</p>
                   <button onClick={startDevice} disabled={pct !== null} className="btn-bump-ember">{pct !== null ? <><Loader2 className="w-4 h-4 animate-spin" /> Đang tải {pct > 0 && `${pct}%`}</> : "Bật dịch tiếng Việt"}</button>
                 </div>
               )}
-              {showVi && way?.kind === "none" && lines.some((l) => !l.vi) && <p className={`mt-4 rounded-2xl bg-hl-200/70 dark:bg-hl-300/15 p-4 ${TEXT}`}>Trình duyệt này chưa dịch được. Bạn mở trang bằng Chrome hoặc Edge bản mới trên máy tính để có bản dịch tiếng Việt miễn phí.</p>}
+              {showVi && !ours && way?.kind === "none" && lines.some((l) => !l.vi) && <p className={`mt-4 rounded-2xl bg-hl-200/70 dark:bg-hl-300/15 p-4 ${TEXT}`}>Trình duyệt này chưa dịch được. Bạn mở trang bằng Chrome hoặc Edge bản mới trên máy tính để có bản dịch tiếng Việt miễn phí.</p>}
               {showVi && viError && (
                 <p role="alert" className="mt-4 rounded-xl bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500 px-4 py-2.5">
                   {viError === "login" ? "Đăng nhập để AI dịch phụ đề cho bạn." : viError === "limit" || viError === "busy" ? AI_ERRORS[viError].replace("Mai mình nói tiếp nhé!", "Mai xem tiếp nhé!") : "Chưa dịch được đoạn này."}
-                  {viError !== "limit" && viError !== "busy" && <button onClick={() => (viError === "login" ? setLogin(true) : translate ? setViError("") : startDevice())} className="ml-2 font-bold underline">{viError === "login" ? "Đăng nhập" : "Thử lại"}</button>}
+                  {viError !== "limit" && viError !== "busy" && <button onClick={() => (viError === "login" ? setLogin(true) : ours || translate ? setViError("") : startDevice())} className="ml-2 font-bold underline">{viError === "login" ? "Đăng nhập" : "Thử lại"}</button>}
                 </p>
               )}
             </>
@@ -447,7 +451,7 @@ export function VideoTab() {
             </div>
             <details className="rounded-3xl bg-white dark:bg-navy-900 border border-navy-900/[0.08] dark:border-white/10">
               <summary className={`cursor-pointer px-5 sm:px-6 py-4 font-bold ${TEXT}`}>Tự thêm bản chép lời</summary>
-              <PasteBox key={id} id={id} onLines={(l) => { setError(""); setLines(l); window.scrollTo({ top: 0 }); }} />
+              <PasteBox key={id} id={id} onLines={(l) => { setError(""); setAuto(false); setLines(l); window.scrollTo({ top: 0 }); }} />
             </details>
           </div>
         )}
@@ -457,4 +461,3 @@ export function VideoTab() {
   );
 }
 
-const clockMs = (t: number) => `${Math.floor(t / 3600)}:${Math.floor(t / 60) % 60}:${(t % 60).toFixed(3)}`;
