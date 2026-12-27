@@ -7,7 +7,7 @@ import { BATCH, clock, lineAt, parseCaptions, toLines, youtubeId, type Line, typ
 import { supabase } from "@/lib/supabase";
 import { useProgress } from "@/lib/store";
 import { YouTubePlayer, type Player } from "./player";
-import { aiTranslate, deviceTranslator, findWay, type Translate, type Way } from "./translate";
+import { aiTranslate, deviceTranslator, fallbackWay, findWay, type Translate, type Way } from "./translate";
 
 type Saved = { id: string; title: string; lines: Line[] };
 const STORE = "apple-english-videos";
@@ -146,7 +146,10 @@ export function VideoTab() {
       const t = await deviceTranslator(setPct);
       setTranslate(() => t);
     } catch {
-      setViError("device");
+      // Fall back to the AI, or say plainly that this browser can't
+      const next = fallbackWay();
+      setWay(next);
+      if (next.kind === "ai") setTranslate(() => aiTranslate);
     }
     setPct(null);
   }, []);
