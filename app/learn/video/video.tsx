@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, FileUp, Languages, Loader2, Repeat, RotateCcw, X } from "lucide-react";
 import { AuthModal } from "@/components/AuthModal";
+import { SUGGESTED } from "@/data/videos";
 import { AI_ERRORS, CAPTIONS_READY, postAi } from "@/lib/ai-client";
 import { BATCH, clock, lineAt, parseCaptions, toLines, youtubeId, type Line, type Seg } from "@/lib/captions";
 import { supabase } from "@/lib/supabase";
@@ -69,7 +70,50 @@ function PasteBox({ id, onLines }: { id: string; onLines: (l: Line[]) => void })
   );
 }
 
-function LinkForm({ onOpen, small = false }: { onOpen: (id: string) => void; small?: boolean }) {
+const CARD = "group w-full text-left rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-apple-500";
+const Thumb = ({ id, time }: { id: string; time?: string }) => (
+  <span className="relative block">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" loading="lazy" className="w-full aspect-video object-cover rounded-2xl bg-navy-900/10 dark:bg-white/10" />
+    {time && <span className="absolute bottom-2 right-2 rounded-md bg-navy-900/85 px-1.5 py-0.5 text-sm font-semibold tabular-nums text-white">{time}</span>}
+  </span>
+);
+
+function Suggestions({ onOpen }: { onOpen: (id: string) => void }) {
+  const placement = useProgress((s) => s.testScores.placement);
+  const [level, setLevel] = useState("A1");
+  // Start at the level from the placement test, as the AI chat does
+  useEffect(() => {
+    if (placement) setLevel(placement.score >= 3 ? "B1" : placement.score === 2 ? "A2" : "A1");
+  }, [placement]);
+  const group = SUGGESTED.find((g) => g.level === level) ?? SUGGESTED[0];
+  return (
+    <section className="mt-12">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 className={`font-display text-2xl font-extrabold ${TEXT}`}>Video gợi ý</h2>
+        <div role="group" aria-label="Trình độ" className="flex gap-2">
+          {SUGGESTED.map((g) => (
+            <button key={g.level} aria-pressed={g.level === level} onClick={() => setLevel(g.level)} className={`${CHIP} ${g.level === level ? CHIP_ON : CHIP_OFF}`}>{g.level} <span className="hidden sm:inline font-medium opacity-75">{g.name}</span></button>
+          ))}
+        </div>
+      </div>
+      <ul className="grid sm:grid-cols-3 gap-5">
+        {group.items.map((v) => (
+          <li key={v.id}>
+            <button onClick={() => onOpen(v.id)} className={CARD}>
+              <Thumb id={v.id} time={clock(v.secs)} />
+              <span lang="en" className={`block mt-2 font-bold group-hover:text-apple-600 dark:group-hover:text-apple-500 ${TEXT}`}>{v.title}</span>
+              <span className="block text-[15px] text-navy-700 dark:text-paper-100">{v.vi}</span>
+              <span className={`block text-sm mt-0.5 ${SOFT}`}>{v.by}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function LinkForm({ onOpen }: { onOpen: (id: string) => void }) {
   const [link, setLink] = useState("");
   const [bad, setBad] = useState(false);
   return (
@@ -81,7 +125,7 @@ function LinkForm({ onOpen, small = false }: { onOpen: (id: string) => void; sma
         setLink("");
         onOpen(id);
       }}
-      className={small ? "" : "max-w-3xl"}
+      className="max-w-3xl"
     >
       <div className="flex gap-2 rounded-2xl border-2 border-navy-900/15 dark:border-white/20 bg-white dark:bg-navy-900 p-1.5 focus-within:border-apple-500">
         <input
@@ -291,9 +335,8 @@ export function VideoTab() {
             <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {saved.map((s) => (
                 <li key={s.id} className="relative">
-                  <button onClick={() => open(s.id)} className="group w-full text-left rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-apple-500">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`https://i.ytimg.com/vi/${s.id}/mqdefault.jpg`} alt="" loading="lazy" className="w-full aspect-video object-cover rounded-2xl bg-navy-900/10 dark:bg-white/10" />
+                  <button onClick={() => open(s.id)} className={CARD}>
+                    <Thumb id={s.id} />
                     <span className={`mt-2 font-bold line-clamp-2 group-hover:text-apple-600 dark:group-hover:text-apple-500 ${TEXT}`}>{s.title || "Video YouTube"}</span>
                     <span className={`block text-sm ${SOFT}`}>{s.lines.length} câu</span>
                   </button>
@@ -303,6 +346,21 @@ export function VideoTab() {
             </ul>
           </section>
         )}
+        <Suggestions onOpen={open} />
+      </div>
+    );
+
+  // Nothing can be learnt from a video that won't play, so offer another one instead of asking for its transcript
+  if (playerError === "embed")
+    return (
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-24 md:pb-12">
+        <div role="alert" className="max-w-3xl mb-6">
+          <h1 className={`font-display font-extrabold text-3xl sm:text-[40px] leading-[1.15] tracking-[-0.02em] mb-3 [text-wrap:balance] ${TEXT}`}>Video này chỉ xem được trên YouTube</h1>
+          <p className={`text-lg ${SOFT}`}>Chủ kênh không cho phát ở trang khác, hoặc video đã bị gỡ. Phim và ca nhạc hay bị như vậy. Bạn dán link khác, hoặc chọn một video bên dưới.</p>
+        </div>
+        <LinkForm onOpen={open} />
+        <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noreferrer" className="inline-block mt-4 font-bold text-apple-600 dark:text-apple-500 underline underline-offset-2">Vẫn muốn xem video này trên YouTube</a>
+        <Suggestions onOpen={open} />
       </div>
     );
 
@@ -326,7 +384,7 @@ export function VideoTab() {
           />
           {playerError && (
             <p role="alert" className="mt-3 rounded-xl bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500 px-4 py-2.5">
-              {playerError === "embed" ? "Video này không phát được ở đây, thường do chủ kênh chỉ cho xem trên YouTube. Bạn thử video khác nhé." : "Chưa tải được trình phát YouTube. Kiểm tra mạng rồi tải lại trang."}
+              Chưa tải được trình phát YouTube. Kiểm tra mạng rồi tải lại trang.
             </p>
           )}
 
