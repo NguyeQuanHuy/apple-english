@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { POSTS, TAGS, formatPostDate, readingTime } from "@/lib/blog";
 import type { BlogPost } from "@/data/blog.d";
+import { QUOTES } from "@/data/quotes";
+import { QuoteTeaser } from "@/components/quote-parts";
 
 function FeaturedPost({ post }: { post: BlogPost }) {
   return (
@@ -89,11 +91,22 @@ export default function BlogIndex() {
             </button>
           );
         })}
+        <Link
+          href="/blog/quotes"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-semibold bg-apple-600 text-white hover:bg-apple-700 transition-colors"
+        >
+          Quotes hay <span className="opacity-80">{QUOTES.length}</span> <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </Link>
       </div>
 
       {!tag && featured && (
         <div className="mb-6">
           <FeaturedPost post={featured} />
+        </div>
+      )}
+      {!tag && (
+        <div className="mb-6">
+          <QuoteTeaser />
         </div>
       )}
 
