@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 const MORE = [
+  { href: "/learn/video", title: "Học qua video", desc: "Dán link YouTube, xem phụ đề Anh Việt" },
   { href: "/learn/beginner", title: "Lộ trình mất gốc", desc: "20 bài đi từng bước" },
   { href: "/learn/toeic", title: "Luyện TOEIC", desc: "Từ vựng, đề mini, luyện theo Part" },
   { href: "/learn/school", title: "Học sinh lớp 3–12", desc: "Bài theo từng lớp" },

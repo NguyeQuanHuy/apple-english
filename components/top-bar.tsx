@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, Moon, Sparkles, Sun, Menu, X, ChevronDown, Search, BookOpen, Target, Languages, Gamepad2, BarChart2, FileText, Home, GraduationCap, BookOpenText, MessagesSquare, SpellCheck, Compass, PencilRuler, Headphones, AudioLines, Bot } from "lucide-react";
+import { Flame, Moon, Sparkles, Sun, Menu, X, ChevronDown, Search, BookOpen, Target, Languages, Gamepad2, BarChart2, FileText, Home, GraduationCap, BookOpenText, MessagesSquare, SpellCheck, Compass, PencilRuler, Headphones, AudioLines, Bot, MonitorPlay } from "lucide-react";
 import { useTheme } from "./theme-provider";
 import { UserMenu } from "./UserMenu";
 import { LogoMark } from "./logo";
@@ -19,6 +19,7 @@ const SKILLS: NavItem[] = [
   { href: "/learn/toeic/listening", label: "Nghe", desc: "Câu hỏi và câu đáp", Icon: Headphones },
   { href: "/learn/talk", label: "Nói", desc: "Hội thoại nhập vai", Icon: MessagesSquare },
   ...(AI_READY ? [{ href: "/learn/chat", label: "Trò chuyện với AI", desc: "Nói tự do, được sửa câu", Icon: Bot }] : []),
+  { href: "/learn/video", label: "Học qua video", desc: "Phụ đề Anh Việt cho YouTube", Icon: MonitorPlay },
   { href: "/learn/reading", label: "Đọc", desc: "Truyện ngắn có dịch", Icon: BookOpenText },
   { href: "/tools/ipa", label: "Phát âm", desc: "Tra phiên âm từng từ", Icon: AudioLines },
   { href: "/learn/mistakes", label: "Lỗi sai hay gặp", desc: "30 lỗi của người Việt", Icon: SpellCheck },
@@ -37,6 +38,7 @@ const OTHER: NavItem[] = [
 ];
 const TOP = [
   { href: "/learn/beginner", label: "Lộ trình" },
+  { href: "/learn/video", label: "Video" },
   { href: "/learn/toeic", label: "TOEIC" },
   { href: "/learn/school", label: "Học sinh" },
   { href: "/blog", label: "Bài viết" },
@@ -58,7 +60,7 @@ function SkillsMenu({ pathname }: { pathname: string }) {
       document.removeEventListener("keydown", esc);
     };
   }, [open]);
-  const active = pathname === "/learn" || SKILLS.some((s) => pathname.startsWith(s.href));
+  const active = pathname === "/learn" || SKILLS.some((s) => s.href !== "/learn/video" && pathname.startsWith(s.href));
   return (
     <div ref={ref} className="relative">
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className={`inline-flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-xl text-[15px] font-semibold whitespace-nowrap transition-colors ${active || open ? "text-navy-900 bg-navy-900/[0.06] dark:text-white dark:bg-white/10" : "text-navy-500 hover:text-navy-900 dark:text-paper-200 dark:hover:text-white"}`}>

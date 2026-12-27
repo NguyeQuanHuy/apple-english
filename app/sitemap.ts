@@ -10,7 +10,7 @@ import { POSTS, parsePostDate } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/learn", "/level-test", "/learn/beginner", "/learn/grammar", "/learn/reading", "/learn/talk", "/learn/topics", "/learn/toeic", "/learn/toeic/listening", "/learn/toeic/part5", "/learn/school", "/learn/mistakes", "/learn/alphabet", "/learn/level/a1", "/learn/level/a2", "/learn/level/b1", "/tools/ipa", "/games", "/blog", ...(process.env.ANTHROPIC_API_KEY ? ["/learn/chat"] : [])];
+  const pages = ["", "/learn", "/level-test", "/learn/beginner", "/learn/grammar", "/learn/reading", "/learn/talk", "/learn/video", "/learn/topics", "/learn/toeic", "/learn/toeic/listening", "/learn/toeic/part5", "/learn/school", "/learn/mistakes", "/learn/alphabet", "/learn/level/a1", "/learn/level/a2", "/learn/level/b1", "/tools/ipa", "/games", "/blog", ...(process.env.ANTHROPIC_API_KEY ? ["/learn/chat"] : [])];
   const items = [
     ...GRAMMAR.map((g) => `/learn/grammar/${g.slug}`),
     ...READINGS.map((r) => `/learn/reading/${r.id}`),

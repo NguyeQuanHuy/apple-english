@@ -18,6 +18,7 @@ const e = (kind: string, href: string, title: string, sub: string, body = ""): E
 
 const INDEX: Entry[] = [
   ...(process.env.NEXT_PUBLIC_AI_READY ? [e("Trang", "/learn/chat", "Trò chuyện với AI", "Nói tiếng Anh tự do, được sửa câu", "chat ai noi speaking conversation")] : []),
+  e("Trang", "/learn/video", "Học qua video", "Dán link YouTube, xem phụ đề Anh Việt", "youtube phim subtitle phu de song ngu nghe"),
   e("Trang", "/level-test", "Kiểm tra trình độ", "Khoảng 5 phút", "placement level test xep lop"),
   e("Trang", "/learn/toeic", "Luyện TOEIC", "Từ vựng, đề mini, Part 2, Part 5", "de thi"),
   e("Trang", "/learn/mistakes", "Lỗi sai người Việt hay mắc", "30 lỗi và cách sửa"),
