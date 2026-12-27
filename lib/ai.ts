@@ -5,14 +5,14 @@ import { NextResponse } from "next/server";
 
 const MODEL = "claude-haiku-5-5";
 
-export const aiError = (code: "off" | "login" | "limit" | "busy" | "input" | "failed" | "quota" | "nocaptions", status: number) => NextResponse.json({ error: code }, { status });
+export const aiError = (code: "off" | "login" | "limit" | "busy" | "input" | "failed" | "quota" | "nocaptions" | "wait", status: number) => NextResponse.json({ error: code }, { status });
 
 /**
  * Every AI call costs money, so it needs a signed-in learner with turns left today.
  * The count lives in Postgres (take_ai_turn in docs/ai-usage.sql) where the browser can't change it.
  */
-export async function takeTurn(req: Request, needsClaude = true): Promise<{ left: number } | NextResponse> {
-  if (needsClaude && !process.env.ANTHROPIC_API_KEY) return aiError("off", 503);
+export async function takeTurn(req: Request): Promise<{ left: number } | NextResponse> {
+  if (!process.env.ANTHROPIC_API_KEY) return aiError("off", 503);
   const auth = req.headers.get("authorization");
   if (!auth?.startsWith("Bearer ")) return aiError("login", 401);
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {

@@ -36,8 +36,10 @@ function loadApi(): Promise<YTApi> {
 }
 
 /** YouTube's own player. Reports the time about five times a second while mounted. */
-export function YouTubePlayer({ id, onReady, onTime, onError }: { id: string; onReady: (p: Player) => void; onTime: (t: number) => void; onError: (kind: "embed" | "load") => void }) {
+export function YouTubePlayer({ id, captions, onReady, onTime, onError }: { id: string; captions: boolean; onReady: (p: Player) => void; onTime: (t: number) => void; onError: (kind: "embed" | "load") => void }) {
   const box = useRef<HTMLDivElement>(null);
+  const cc = useRef(captions); // read once per video: changing it would restart playback
+  cc.current = captions;
   const cb = useRef({ onReady, onTime, onError });
   cb.current = { onReady, onTime, onError };
   useEffect(() => {
@@ -55,7 +57,7 @@ export function YouTubePlayer({ id, onReady, onTime, onError }: { id: string; on
           host: "https://www.youtube-nocookie.com",
           width: "100%",
           height: "100%",
-          playerVars: { playsinline: 1, rel: 0, hl: "vi", origin: window.location.origin },
+          playerVars: { playsinline: 1, rel: 0, hl: "vi", ...(cc.current ? { cc_load_policy: 1, cc_lang_pref: "en" } : {}), origin: window.location.origin },
           events: {
             onReady: () => {
               if (dead || !player) return;

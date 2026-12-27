@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, FileUp, Languages, Loader2, Repeat, RotateCcw, X } from "lucide-react";
 import { AuthModal } from "@/components/AuthModal";
 import { SUGGESTED } from "@/data/videos";
-import { AI_ERRORS, CAPTIONS_READY, postAi } from "@/lib/ai-client";
+import { AI_ERRORS, CAPTIONS_READY, postPublic } from "@/lib/ai-client";
 import { BATCH, clock, lineAt, parseCaptions, toLines, youtubeId, type Line, type Seg } from "@/lib/captions";
 import { supabase } from "@/lib/supabase";
 import { useProgress } from "@/lib/store";
@@ -46,8 +46,8 @@ function PasteBox({ id, onLines }: { id: string; onLines: (l: Line[]) => void })
     onLines(lines);
   }
   return (
-    <div className="rounded-3xl bg-white dark:bg-navy-900 border border-navy-900/[0.08] dark:border-white/10 p-5 sm:p-6">
-      <h2 className={`font-display text-2xl font-extrabold mb-3 ${TEXT}`}>Dán bản chép lời của video</h2>
+    <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+      <p className={`mb-3 ${SOFT}`}>Dùng cách này khi bạn muốn bấm từng câu, lặp câu và xem bản dịch bên dưới.</p>
       <ol className="list-decimal pl-5 space-y-1.5 mb-4 text-navy-700 dark:text-paper-100">
         <li>Trên máy tính, <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noreferrer" className="font-bold text-apple-600 dark:text-apple-500 underline underline-offset-2">mở video trên YouTube</a>.</li>
         <li>Mở phần mô tả dưới video, bấm <b>Hiện bản chép lời</b> và chọn tiếng Anh.</li>
@@ -169,7 +169,7 @@ export function VideoTab() {
     setLoading(true);
     setError("");
     try {
-      const { segs } = await postAi<{ segs: Seg[] }>("/api/captions", { id: vid });
+      const { segs } = await postPublic<{ segs: Seg[] }>("/api/captions", { id: vid });
       // Same clean-up as pasted text: tags, [Music], entities
       const got = toLines(segs.flatMap((s) => parseCaptions(`${clockMs(s.t)} --> 0\n${s.text.replace(/\s+/g, " ")}`)));
       if (current.current !== vid) return;
@@ -239,19 +239,15 @@ export function VideoTab() {
     });
   }, [open, startDevice]);
 
-  // Carry on by itself after signing in
+  // Carry on translating by itself after signing in
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((e) => {
       if (e !== "SIGNED_IN") return;
       setLogin(false);
       setViError((x) => (x === "login" ? "" : x));
-      setError((x) => {
-        if (x === "login" && current.current) setTimeout(() => current.current && fetchCaptions(current.current), 0);
-        return x === "login" ? "" : x;
-      });
     });
     return () => data.subscription.unsubscribe();
-  }, [fetchCaptions]);
+  }, []);
 
   // Translate a batch at a time, starting from what is being watched
   const busy = useRef(false);
@@ -378,6 +374,7 @@ export function VideoTab() {
         <div className="min-w-0">
           <YouTubePlayer
             id={id}
+            captions={!lines.length && !CAPTIONS_READY}
             onReady={(p) => { player.current = p; const t = p.getVideoData?.().title; if (t) setTitle(t); }}
             onTime={onTime}
             onError={setPlayerError}
@@ -439,11 +436,19 @@ export function VideoTab() {
           <div>
             {error && (
               <p role="alert" className="mb-3 rounded-xl bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500 px-4 py-2.5">
-                {error === "login" ? "Đăng nhập để lấy phụ đề tự động, hoặc dán bản chép lời bên dưới." : error === "nocaptions" || error === "quota" || error === "limit" || error === "busy" ? `${AI_ERRORS[error].replace(" Mai mình nói tiếp nhé!", "")} Bạn vẫn dán bản chép lời được.` : "Chưa lấy được phụ đề. Thử lại, hoặc dán bản chép lời bên dưới."}
-                {(error === "login" || error === "failed") && <button onClick={() => (error === "login" ? setLogin(true) : fetchCaptions(id))} className="ml-2 font-bold underline">{error === "login" ? "Đăng nhập" : "Thử lại"}</button>}
+                {["nocaptions", "quota", "wait"].includes(error) ? AI_ERRORS[error] : "Chưa lấy được phụ đề."}
+                {error !== "nocaptions" && error !== "quota" && <button onClick={() => fetchCaptions(id)} className="ml-2 font-bold underline">Thử lại</button>}
               </p>
             )}
-            <PasteBox key={id} id={id} onLines={(l) => { setError(""); setLines(l); window.scrollTo({ top: 0 }); }} />
+            <div className="rounded-3xl bg-white dark:bg-navy-900 border border-navy-900/[0.08] dark:border-white/10 p-5 sm:p-6 mb-3">
+              <h2 className={`font-display text-2xl font-extrabold mb-2 ${TEXT}`}>{error ? "Xem bằng phụ đề của YouTube" : "Phụ đề nằm ngay trong video"}</h2>
+              <p className="text-navy-700 dark:text-paper-100 mb-3">Bấm phát là xem được. {error ? "Nếu chưa thấy phụ đề, bấm nút CC trong video." : "Phụ đề tiếng Anh tự bật nếu video có."}</p>
+              <p className="text-navy-700 dark:text-paper-100">Muốn tiếng Việt: bấm bánh răng trong video, chọn <b>Phụ đề</b>, rồi <b>Dịch tự động</b> và <b>Tiếng Việt</b>.</p>
+            </div>
+            <details className="rounded-3xl bg-white dark:bg-navy-900 border border-navy-900/[0.08] dark:border-white/10">
+              <summary className={`cursor-pointer px-5 sm:px-6 py-4 font-bold ${TEXT}`}>Tự thêm bản chép lời</summary>
+              <PasteBox key={id} id={id} onLines={(l) => { setError(""); setLines(l); window.scrollTo({ top: 0 }); }} />
+            </details>
           </div>
         )}
       </div>
