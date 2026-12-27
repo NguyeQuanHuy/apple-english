@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { aiError } from "@/lib/ai";
-import { isVideoId, tooMany, translateBlock } from "@/lib/video-captions";
+import { CaptionError, isVideoId, tooMany, translateBlock } from "@/lib/video-captions";
 
 export const maxDuration = 60;
 
-/** Vietnamese for one block of a video's subtitles. No sign-in; see translateBlock for what limits the cost. */
+/** Vietnamese for one block of a video's subtitles. No sign-in, and free. */
 export async function POST(req: NextRequest) {
-  if (!process.env.ANTHROPIC_API_KEY || !process.env.SUPADATA_API_KEY) return aiError("off", 503);
+  if (!process.env.SUPADATA_API_KEY) return aiError("off", 503);
   const body = await req.json().catch(() => null);
   const id: unknown = body?.id;
   const block: unknown = body?.block;
@@ -16,6 +16,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ vi: await translateBlock(id, block) });
   } catch (e) {
     console.error("translate block", e instanceof Error ? e.message : e);
-    return aiError("failed", 502);
+    // unstable_cache may hand back a plain Error, so go by the message
+    const quota = e instanceof Error && (e instanceof CaptionError ? e.code : e.message) === "quota";
+    return aiError(quota ? "quota" : "failed", quota ? 503 : 502);
   }
 }

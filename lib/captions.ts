@@ -15,7 +15,7 @@ export function youtubeId(input: string): string | null {
 }
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-const clean = (s: string) =>
+export const clean = (s: string) =>
   s
     .replace(/&(?:#(\d+)|(\w+));/g, (all, n, name) => (n ? String.fromCodePoint(Math.min(+n, 0x10ffff)) : ENTITIES[name] ?? all))
     .replace(/<[^>]*>/g, "")

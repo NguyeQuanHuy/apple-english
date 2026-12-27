@@ -1,41 +1,19 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, FileUp, Languages, Loader2, Repeat, RotateCcw, X } from "lucide-react";
-import { AuthModal } from "@/components/AuthModal";
+import { ArrowLeft, ChevronLeft, ChevronRight, FileUp, Languages, Loader2, Repeat, RotateCcw } from "lucide-react";
 import { SUGGESTED } from "@/data/videos";
-import { AI_ERRORS, AI_READY, CAPTIONS_READY, postPublic } from "@/lib/ai-client";
+import { AI_ERRORS, CAPTIONS_READY, postPublic } from "@/lib/ai-client";
 import { BATCH, clock, lineAt, parseCaptions, toLines, youtubeId, type Line } from "@/lib/captions";
-import { supabase } from "@/lib/supabase";
 import { useProgress } from "@/lib/store";
 import { YouTubePlayer, type Player } from "./player";
-import { aiTranslate, deviceTranslator, fallbackWay, findWay, type Translate, type Way } from "./translate";
+import { deviceTranslator, findWay, type Translate, type Way } from "./translate";
 
-type Saved = { id: string; title: string; lines: Line[]; auto?: boolean }; // auto: found by us, not pasted
-const STORE = "apple-english-videos";
-const KEEP = 8;
 const SPEEDS = [0.5, 0.75, 1, 1.25];
 const TEXT = "text-navy-900 dark:text-white";
 const SOFT = "text-navy-500 dark:text-paper-200";
 const CHIP = "inline-flex items-center justify-center gap-1.5 h-11 px-3.5 rounded-xl font-semibold transition-colors";
 const CHIP_OFF = "bg-navy-900/[0.05] dark:bg-white/10 text-navy-700 dark:text-paper-100 hover:bg-navy-900/10 dark:hover:bg-white/15";
 const CHIP_ON = "bg-navy-900 text-white dark:bg-white dark:text-navy-900";
-
-function readSaved(): Saved[] {
-  try {
-    const v = JSON.parse(localStorage.getItem(STORE) ?? "[]");
-    return Array.isArray(v) ? v.filter((x) => typeof x?.id === "string" && Array.isArray(x.lines) && x.lines.length) : [];
-  } catch {
-    return [];
-  }
-}
-function writeSaved(list: Saved[]) {
-  // Long videos can fill the browser's storage: drop the oldest until it fits
-  for (let n = Math.min(list.length, KEEP); n >= 0; n--) {
-    try {
-      return localStorage.setItem(STORE, JSON.stringify(list.slice(0, n)));
-    } catch {}
-  }
-}
 
 function PasteBox({ id, onLines }: { id: string; onLines: (l: Line[]) => void }) {
   const [raw, setRaw] = useState("");
@@ -144,15 +122,14 @@ export function VideoTab() {
   const [lines, setLines] = useState<Line[]>([]);
   const [auto, setAuto] = useState(false);
   const [title, setTitle] = useState("");
-  const [saved, setSaved] = useState<Saved[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(""); // caption lookup
   const [playerError, setPlayerError] = useState<"" | "embed" | "load">("");
-  const [login, setLogin] = useState(false);
 
   const [way, setWay] = useState<Way | null>(null);
   const [translate, setTranslate] = useState<Translate | null>(null);
   const [pct, setPct] = useState<number | null>(null);
+  const [spent, setSpent] = useState(false); // today's free allowance is used up
   const [viError, setViError] = useState("");
   const [showVi, setShowVi] = useState(true);
 
@@ -189,23 +166,19 @@ export function VideoTab() {
       const t = await deviceTranslator(setPct);
       setTranslate(() => t);
     } catch {
-      // Fall back to the AI, or say plainly that this browser can't
-      const next = fallbackWay();
-      setWay(next);
-      if (next.kind === "ai") setTranslate(() => aiTranslate);
+      setWay({ kind: "none" }); // the free service on our server takes over, or the page says it can't
     }
     setPct(null);
   }, []);
 
   const open = useCallback((vid: string) => {
-    const old = readSaved().find((s) => s.id === vid);
     current.current = vid;
     player.current = null;
     heard.current = new Set();
     setId(vid);
-    setLines(old?.lines ?? []);
-    setAuto(old?.auto ?? false);
-    setTitle(old?.title ?? "");
+    setLines([]);
+    setAuto(false);
+    setTitle("");
     setActive(-1);
     setLoop(null);
     setSpeed(1);
@@ -215,49 +188,41 @@ export function VideoTab() {
     setLoading(false);
     window.history.replaceState(null, "", `/learn/video?v=${vid}`);
     window.scrollTo({ top: 0 });
-    if (!old) fetchCaptions(vid);
+    fetchCaptions(vid);
   }, [fetchCaptions]);
 
   function close() {
     current.current = null;
     player.current = null;
     setId(null);
-    setSaved(readSaved());
     window.history.replaceState(null, "", "/learn/video");
   }
 
-  // Opened with a link: shared from another app, or a saved address
+  // Opened with a link: shared from another app, or a bookmarked address
   useEffect(() => {
-    setSaved(readSaved());
+    try {
+      localStorage.removeItem("apple-english-videos"); // earlier versions kept a list of watched videos
+    } catch {}
     const q = new URLSearchParams(window.location.search);
     const vid = youtubeId(q.get("v") ?? "") ?? youtubeId([q.get("url"), q.get("text"), q.get("title")].filter(Boolean).join(" "));
     if (vid) open(vid);
     findWay().then((w) => {
       setWay(w);
       if (w.kind === "device" && !w.needsClick) startDevice();
-      if (w.kind === "ai") setTranslate(() => aiTranslate);
     });
   }, [open, startDevice]);
 
-  // Carry on translating by itself after signing in
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((e) => {
-      if (e !== "SIGNED_IN") return;
-      setLogin(false);
-      setViError((x) => (x === "login" ? "" : x));
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
-
   // Translate a batch at a time, starting from what is being watched
-  const ours = auto && AI_READY; // translated on the server: no account, nothing to switch on
+  // Free either way. The browser's own translator has no limit, so it goes first when it is ready;
+  // otherwise our server asks a free service that has a daily allowance.
+  const ours = auto && !spent && !translate && way !== null && !(way.kind === "device" && !way.needsClick);
   const busy = useRef(false);
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (!(ours || translate) || !id || !showVi || viError || busy.current) return;
     const from = Math.max(0, active - 1);
     const device = !ours && way?.kind === "device";
-    // On-device is free, so do the whole video. AI turns are limited, so stay just ahead of the viewer.
+    // On-device is free, so do the whole video. The free service has a daily limit, so stay just ahead of the viewer.
     let start = lines.findIndex((l, i) => i >= from && (device || i < from + BATCH / 2) && l.vi === undefined);
     if (start < 0 && device) start = lines.findIndex((l) => l.vi === undefined);
     if (start < 0) return;
@@ -273,20 +238,14 @@ export function VideoTab() {
       })
       .catch((e) => {
         if (current.current !== id) return;
-        setViError(device ? "device" : e instanceof Error ? e.message : "failed");
+        if (ours && e instanceof Error && e.message === "quota") setSpent(true);
+        else setViError("failed");
       })
       .finally(() => {
         busy.current = false;
         setTick((n) => n + 1);
       });
   }, [ours, translate, way, id, lines, active, showVi, viError, tick]);
-
-  // Remember the video with its subtitles, so opening it again is instant and free
-  useEffect(() => {
-    if (!id || !lines.length) return;
-    const t = setTimeout(() => writeSaved([{ id, title, lines, auto }, ...readSaved().filter((s) => s.id !== id)]), 600);
-    return () => clearTimeout(t);
-  }, [id, title, lines, auto]);
 
   // Keep the spoken line in view, scrolling only the list and never the page
   useEffect(() => {
@@ -329,23 +288,6 @@ export function VideoTab() {
           <p className={`text-lg max-w-[38rem] ${SOFT}`}>Dán link một video YouTube tiếng Anh. Phụ đề tiếng Anh chạy theo lời nói, bản dịch tiếng Việt nằm ngay bên dưới.</p>
         </header>
         <LinkForm onOpen={open} />
-        {saved.length > 0 && (
-          <section className="mt-12">
-            <h2 className={`font-display text-2xl font-extrabold mb-4 ${TEXT}`}>Xem gần đây</h2>
-            <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {saved.map((s) => (
-                <li key={s.id} className="relative">
-                  <button onClick={() => open(s.id)} className={CARD}>
-                    <Thumb id={s.id} />
-                    <span className={`mt-2 font-bold line-clamp-2 group-hover:text-apple-600 dark:group-hover:text-apple-500 ${TEXT}`}>{s.title || "Video YouTube"}</span>
-                    <span className={`block text-sm ${SOFT}`}>{s.lines.length} câu</span>
-                  </button>
-                  <button aria-label={`Xoá ${s.title || "video"} khỏi danh sách`} onClick={() => { const n = saved.filter((x) => x.id !== s.id); writeSaved(n); setSaved(n); }} className="absolute top-2 right-2 w-9 h-9 grid place-items-center rounded-full bg-navy-900/75 text-white hover:bg-navy-900"><X className="w-4 h-4" /></button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
         <Suggestions onOpen={open} />
       </div>
     );
@@ -409,11 +351,11 @@ export function VideoTab() {
                   <button onClick={startDevice} disabled={pct !== null} className="btn-bump-ember">{pct !== null ? <><Loader2 className="w-4 h-4 animate-spin" /> Đang tải {pct > 0 && `${pct}%`}</> : "Bật dịch tiếng Việt"}</button>
                 </div>
               )}
-              {showVi && !ours && way?.kind === "none" && lines.some((l) => !l.vi) && <p className={`mt-4 rounded-2xl bg-hl-200/70 dark:bg-hl-300/15 p-4 ${TEXT}`}>Trình duyệt này chưa dịch được. Bạn mở trang bằng Chrome hoặc Edge bản mới trên máy tính để có bản dịch tiếng Việt miễn phí.</p>}
+              {showVi && !ours && way?.kind === "none" && lines.some((l) => !l.vi) && <p className={`mt-4 rounded-2xl bg-hl-200/70 dark:bg-hl-300/15 p-4 ${TEXT}`}>{spent ? "Lượt dịch miễn phí của hôm nay đã hết, mai sẽ có lại." : "Trình duyệt này chưa dịch được."} Bạn mở trang bằng Chrome hoặc Edge bản mới trên máy tính để dịch không giới hạn.</p>}
               {showVi && viError && (
                 <p role="alert" className="mt-4 rounded-xl bg-err-50 dark:bg-err-500/15 text-err-700 dark:text-err-500 px-4 py-2.5">
-                  {viError === "login" ? "Đăng nhập để AI dịch phụ đề cho bạn." : viError === "limit" || viError === "busy" ? AI_ERRORS[viError].replace("Mai mình nói tiếp nhé!", "Mai xem tiếp nhé!") : "Chưa dịch được đoạn này."}
-                  {viError !== "limit" && viError !== "busy" && <button onClick={() => (viError === "login" ? setLogin(true) : ours || translate ? setViError("") : startDevice())} className="ml-2 font-bold underline">{viError === "login" ? "Đăng nhập" : "Thử lại"}</button>}
+                  Chưa dịch được đoạn này.
+                  <button onClick={() => setViError("")} className="ml-2 font-bold underline">Thử lại</button>
                 </p>
               )}
             </>
@@ -456,7 +398,6 @@ export function VideoTab() {
           </div>
         )}
       </div>
-      {login && <AuthModal onClose={() => setLogin(false)} />}
     </div>
   );
 }
