@@ -1,18 +1,23 @@
 import type { SchoolGrade } from "./school-types";
 import { PRIMARY } from "./school-primary";
-import { LOWER_SECONDARY } from "./school-lower";
+import { LOWER_SECONDARY as LOWER_BASE } from "./school-lower";
+import { LOWER_GUIDES } from "./school-lower-guides";
 import { UPPER_SECONDARY as UPPER_BASE } from "./school-upper";
 import { UPPER_GUIDES } from "./school-upper-guides";
 
 export type { SchoolGrade, SchoolUnit, SchoolWord, SchoolQuiz, SchoolGuide } from "./school-types";
 
-const UPPER_SECONDARY: SchoolGrade[] = UPPER_BASE.map((g) => ({
+/** Adds the how-to guide and extra practice to every unit that has them. */
+const withGuides = (grades: SchoolGrade[], guides: typeof UPPER_GUIDES): SchoolGrade[] => grades.map((g) => ({
   ...g,
   units: g.units.map((u) => {
-    const extra = UPPER_GUIDES[`${g.grade}-${u.id}`];
+    const extra = guides[`${g.grade}-${u.id}`];
     return extra ? { ...u, guide: extra.guide, quiz: [...u.quiz, ...extra.more] } : u;
   }),
 }));
+
+const LOWER_SECONDARY = withGuides(LOWER_BASE, LOWER_GUIDES);
+const UPPER_SECONDARY = withGuides(UPPER_BASE, UPPER_GUIDES);
 
 export const SCHOOL_LEVELS: { id: "primary" | "lower" | "upper"; title: string; grades: SchoolGrade[]; desc: string }[] = [
   { id: "primary", title: "Tiểu học", grades: PRIMARY, desc: "Lớp 3–5 · Chào hỏi, gia đình, mẫu câu ngắn, làm quen các thì cơ bản" },

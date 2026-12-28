@@ -1,6 +1,7 @@
 import { BLOG_POSTS } from "@/data/blog";
 import { BLOG_EXTRA } from "@/data/blog-extra";
 import { BLOG_NEW } from "@/data/blog-new";
+import { BLOG_MORE } from "@/data/blog-more";
 import type { BlogPost } from "@/data/blog.d";
 
 export type Block =
@@ -29,7 +30,7 @@ export function formatPostDate(raw?: string) {
 /** All posts, newest first, de-duplicated by slug (blog-extra wins over blog). */
 export const POSTS: BlogPost[] = (() => {
   const seen = new Set<string>();
-  return [...BLOG_NEW, ...BLOG_EXTRA, ...BLOG_POSTS]
+  return [...BLOG_MORE, ...BLOG_NEW, ...BLOG_EXTRA, ...BLOG_POSTS]
     .filter((p) => (seen.has(p.slug) ? false : (seen.add(p.slug), true)))
     .sort((a, b) => (parsePostDate(b.date)?.getTime() ?? 0) - (parsePostDate(a.date)?.getTime() ?? 0));
 })();

@@ -106,7 +106,7 @@ export default function SchoolIndex() {
             Học tiếng Anh theo lớp, chắc từng bài.
           </h1>
           <p className="text-lg text-navy-500 dark:text-paper-200 max-w-[34rem]">
-            Mỗi lớp có 4 bài theo chủ đề, đi theo tiến trình của chương trình phổ thông. Mỗi bài gồm từ vựng có phát âm, một điểm ngữ pháp giải thích bằng tiếng Việt và bài luyện tập có chấm điểm. Lớp 10–12 có thêm phần cách làm và bài đọc hiểu.
+            Mỗi lớp có 4 bài theo chủ đề, đi theo tiến trình của chương trình phổ thông. Mỗi bài gồm từ vựng có phát âm, một điểm ngữ pháp giải thích bằng tiếng Việt và bài luyện tập có chấm điểm. Lớp 6–12 có thêm phần cách làm và bài đọc hiểu.
           </p>
         </div>
 
@@ -184,7 +184,7 @@ export default function SchoolIndex() {
 
       <section className="rounded-3xl bg-hl-200/60 dark:bg-hl-300/10 border border-hl-300 dark:border-hl-300/20 p-6 sm:p-8">
         <h2 className="font-bold text-xl text-navy-900 dark:text-white mb-1">Học một bài thế nào cho nhớ?</h2>
-        <p className="text-navy-500 dark:text-paper-200 mb-6">Mỗi bài khoảng 15 phút, riêng lớp 10–12 khoảng 30 phút. Làm lần lượt từng bước.</p>
+        <p className="text-navy-500 dark:text-paper-200 mb-6">Mỗi bài khoảng 15 phút, riêng lớp 6–12 khoảng 30 phút. Làm lần lượt từng bước.</p>
         <ol className="grid sm:grid-cols-3 gap-6">
           {[
             { t: "Từ vựng", d: "Nghe từng từ, đọc to câu ví dụ. Che nghĩa tiếng Việt rồi tự nhớ lại." },
