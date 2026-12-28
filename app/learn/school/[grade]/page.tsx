@@ -59,6 +59,13 @@ export default function GradePage() {
         )}
       </div>
 
+      {g.units.some((u) => u.guide) && (
+        <p className="mb-6 text-[17px] leading-relaxed text-navy-700 dark:text-paper-100">
+          Mỗi bài khoảng 30 phút: học từ, hiểu ngữ pháp, xem cách làm qua một câu mẫu, đọc một đoạn văn ngắn rồi làm 8 câu luyện tập.{" "}
+          <Link href="/learn/school/cach-lam-bai-thi" className="font-bold text-apple-600 dark:text-apple-500 underline underline-offset-4">Xem cách làm đề thi tốt nghiệp</Link>
+        </p>
+      )}
+
       <ol className="space-y-3">
         {g.units.map((u, i) => {
           const done = isDone(u.id);
@@ -78,6 +85,7 @@ export default function GradePage() {
                 <span className="flex-1 min-w-0">
                   <span className="block font-bold text-lg text-navy-900 dark:text-white group-hover:text-apple-600 dark:group-hover:text-apple-500 transition-colors">{u.title}</span>
                   <span className="block text-sm text-navy-400">{u.titleEn} · Ngữ pháp: {u.grammar.title}</span>
+                  {u.guide && <span className="block text-sm text-navy-500 dark:text-paper-200 mt-1">Bài đọc: {u.guide.reading.title}. Từ mới: {u.words.slice(0, 3).map((w) => w.en).join(", ")}…</span>}
                 </span>
                 <span className="text-sm font-semibold text-navy-400 whitespace-nowrap hidden sm:block">
                   {score ? `${score.score}/${score.total}` : `${u.words.length} từ`}

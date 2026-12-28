@@ -24,6 +24,7 @@ const INDEX: Entry[] = [
   e("Trang", "/learn/toeic", "Luyện TOEIC", "Từ vựng, đề mini, Part 2, Part 5", "de thi"),
   e("Trang", "/learn/mistakes", "Lỗi sai người Việt hay mắc", "30 lỗi và cách sửa"),
   e("Trang", "/tools/ipa", "Tra phiên âm IPA", "Dán một câu, xem phiên âm", "phat am pronunciation"),
+  e("Trang", "/learn/school/cach-lam-bai-thi", "Cách làm đề thi tốt nghiệp THPT", "4 dạng bài và các bước làm", "thi dai hoc quoc gia lop 12 on thi"),
   e("Trang", "/blog/quotes", "Quotes tiếng Anh hay", `${QUOTES.length} câu có dịch và phát âm`, "cau noi hay tuc ngu danh ngon trich dan"),
   ...GRAMMAR.map((g) => e("Ngữ pháp", `/learn/grammar/${g.slug}`, g.title, `${g.level} · ${g.en}`, g.forms.join(" "))),
   ...[...BEGINNER_LESSONS, ...EXTRA_LESSONS].map((l) => e("Bài học", `/learn/beginner/${l.id}`, l.title, l.subtitle)),

@@ -169,7 +169,7 @@ export const UPPER_SECONDARY: SchoolGrade[] = [
         },
         quiz: [
           { prompt: "___ regularly helps you stay fit.", options: ["Exercise", "Exercising", "To exercising", "Exercised"], correctIndex: 1, explain: "Chủ ngữ là một hành động → danh động từ: Exercising." },
-          { prompt: "Avoid eating late at night. It's bad for ___.", options: ["sleep", "sleeping", "to sleep", "slept"], correctIndex: 1, explain: "Sau giới từ for → V-ing: sleeping." },
+          { prompt: "You can improve your health by ___ more water.", options: ["drink", "drinking", "to drink", "drank"], correctIndex: 1, explain: "Sau giới từ by → V-ing: drinking." },
           { prompt: "He's good at ___ healthy meals.", options: ["cook", "cooking", "to cook", "cooks"], correctIndex: 1, explain: "Sau giới từ at → V-ing." },
           { prompt: "Doing exercise every day ___ you live longer.", options: ["help", "helps", "helping", "are helping"], correctIndex: 1, explain: "Danh động từ làm chủ ngữ → động từ số ít: helps." },
         ],

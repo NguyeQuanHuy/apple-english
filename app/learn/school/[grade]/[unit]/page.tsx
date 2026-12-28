@@ -3,18 +3,25 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, RotateCcw, X } from "lucide-react";
-import { getGrade, unitKey, type SchoolQuiz, type SchoolUnit } from "@/data/school";
+import { HowTo, Reading } from "@/components/school-guide";
+import { getGrade, passMark, unitKey, type SchoolQuiz, type SchoolUnit } from "@/data/school";
 import { useProgress } from "@/lib/store";
 import { shuffleOptions } from "@/lib/games";
 import { SpeakButton } from "@/components/SpeakButton";
 
-type Step = "words" | "grammar" | "quiz";
-const STEPS: { id: Step; label: string }[] = [
+type Step = "words" | "grammar" | "howto" | "reading" | "quiz";
+const BASE_STEPS: { id: Step; label: string }[] = [
   { id: "words", label: "Từ vựng" },
   { id: "grammar", label: "Ngữ pháp" },
   { id: "quiz", label: "Luyện tập" },
 ];
-const PASS = 3; // of 4
+const GUIDED_STEPS: { id: Step; label: string }[] = [
+  { id: "words", label: "Từ vựng" },
+  { id: "grammar", label: "Ngữ pháp" },
+  { id: "howto", label: "Cách làm" },
+  { id: "reading", label: "Đọc hiểu" },
+  { id: "quiz", label: "Luyện tập" },
+];
 
 function Words({ unit }: { unit: SchoolUnit }) {
   const [hideVi, setHideVi] = useState(false);
@@ -117,7 +124,8 @@ function Quiz({ grade, unit, onFinish }: { grade: number; unit: SchoolUnit; onFi
 
   if (done) {
     const score = results.filter(Boolean).length;
-    const passed = score >= PASS;
+    const pass = passMark(qs.length);
+    const passed = score >= pass;
     return (
       <div className="text-center py-4">
         {passed && <p className="font-hand text-apple-500 text-3xl mb-2" style={{ transform: "rotate(-3deg)" }}>Giỏi lắm!</p>}
@@ -125,7 +133,7 @@ function Quiz({ grade, unit, onFinish }: { grade: number; unit: SchoolUnit; onFi
           {score}<span className="text-3xl text-navy-400">/{qs.length}</span>
         </p>
         <p className="text-lg font-semibold text-navy-700 dark:text-paper-100 mt-3 mb-2">
-          {passed ? "Bạn đã qua bài này." : `Cần đúng ít nhất ${PASS} câu để qua bài. Xem lại phần ngữ pháp rồi thử lại nhé.`}
+          {passed ? "Bạn đã qua bài này." : `Cần đúng ít nhất ${pass} câu để qua bài. Xem lại phần ${unit.guide ? "cách làm" : "ngữ pháp"} rồi thử lại nhé.`}
         </p>
         {best && <p className="text-sm text-navy-400 mb-6">Điểm cao nhất: {best.score}/{best.total}</p>}
         <button onClick={retry} className="btn-bump-ghost"><RotateCcw className="w-4 h-4" /> Làm lại</button>
@@ -203,6 +211,8 @@ export default function SchoolUnitPage() {
   const wasDone = mounted && completed.includes(key);
   const idx = g.units.findIndex((u) => u.id === unit.id);
   const nextUnit = g.units[idx + 1];
+  const PASS = passMark(unit.quiz.length);
+  const STEPS = unit.guide ? GUIDED_STEPS : BASE_STEPS;
   const stepIdx = STEPS.findIndex((s) => s.id === step);
 
   function onFinish(score: number) {
@@ -233,7 +243,7 @@ export default function SchoolUnitPage() {
       </header>
 
       <div className="sticky top-16 z-30 bg-[rgb(var(--bg)/0.92)] backdrop-blur-sm py-3 -mx-4 sm:-mx-6 px-4 sm:px-6 border-b border-navy-900/[0.07] dark:border-white/10 mb-6">
-        <div role="tablist" aria-label="Các bước" className="grid grid-cols-3 gap-1.5">
+        <div role="tablist" aria-label="Các bước" className={unit.guide ? "flex gap-1 overflow-x-auto sm:grid sm:grid-cols-5 [scrollbar-width:none]" : "grid grid-cols-3 gap-1.5"}>
           {STEPS.map((s, i) => {
             const active = s.id === step;
             return (
@@ -241,8 +251,11 @@ export default function SchoolUnitPage() {
                 key={s.id}
                 role="tab"
                 aria-selected={active}
-                onClick={() => setStep(s.id)}
-                className={`px-3 py-2.5 rounded-xl text-[15px] font-semibold inline-flex items-center justify-center gap-2 transition-colors ${active ? "bg-navy-900 text-white dark:bg-white dark:text-navy-900" : "text-navy-500 dark:text-paper-200 hover:bg-navy-900/[0.05] dark:hover:bg-white/10"}`}
+                onClick={(e) => {
+                  setStep(s.id);
+                  e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
+                }}
+                className={`px-3 py-2.5 rounded-xl text-[15px] font-semibold whitespace-nowrap flex-shrink-0 inline-flex items-center justify-center gap-2 transition-colors ${active ? "bg-navy-900 text-white dark:bg-white dark:text-navy-900" : "text-navy-500 dark:text-paper-200 hover:bg-navy-900/[0.05] dark:hover:bg-white/10"}`}
               >
                 <span className={`text-xs font-bold ${active ? "opacity-70" : "text-navy-400"}`}>{i + 1}</span>
                 {s.label}
@@ -255,6 +268,8 @@ export default function SchoolUnitPage() {
       <div role="tabpanel">
         {step === "words" && <Words unit={unit} />}
         {step === "grammar" && <Grammar unit={unit} />}
+        {step === "howto" && unit.guide && <HowTo key={unit.id} guide={unit.guide} />}
+        {step === "reading" && unit.guide && <Reading key={unit.id} reading={unit.guide.reading} />}
         {step === "quiz" && <Quiz key={unit.id} grade={g.grade} unit={unit} onFinish={onFinish} />}
       </div>
 

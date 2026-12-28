@@ -57,6 +57,36 @@ function GradeTile({ g, mine, progress }: { g: SchoolGrade; mine: boolean; progr
   );
 }
 
+/** Upper secondary: every lesson is listed by name, so students can go straight to the one they need. */
+function GradeLessons({ g, mine, progress, isDone }: { g: SchoolGrade; mine: boolean; progress: { done: number; total: number }; isDone: (id: string) => boolean }) {
+  return (
+    <div className={`rounded-2xl border-2 p-5 ${mine ? "border-apple-500 bg-apple-50/60 dark:bg-apple-500/10" : "border-navy-900/[0.08] dark:border-white/10 bg-white dark:bg-navy-900"}`}>
+      <Link href={`/learn/school/${g.grade}`} className="group flex items-end justify-between gap-3 mb-4 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-apple-500">
+        <span>
+          <span className="block text-sm font-semibold text-navy-400">{mine ? "Lớp của bạn" : "Lớp"}</span>
+          <span className="block font-display text-5xl font-extrabold leading-none text-navy-900 dark:text-white group-hover:text-apple-600 dark:group-hover:text-apple-500 transition-colors tabular-nums">{g.grade}</span>
+        </span>
+        <span className="text-sm font-semibold text-navy-400">{progress.done}/{progress.total} bài</span>
+      </Link>
+      <ol className="-mx-2">
+        {g.units.map((u, i) => (
+          <li key={u.id}>
+            <Link href={`/learn/school/${g.grade}/${u.id}`} className="group flex gap-3 px-2 py-2.5 rounded-xl hover:bg-navy-900/[0.04] dark:hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-apple-500">
+              <span className={`w-7 h-7 rounded-full grid place-items-center text-sm font-bold flex-shrink-0 ${isDone(u.id) ? "bg-leaf-500 text-white" : "bg-navy-900/[0.06] dark:bg-white/10 text-navy-700 dark:text-paper-100"}`}>
+                {isDone(u.id) ? <Check className="w-4 h-4" strokeWidth={3} aria-label="Đã học" /> : i + 1}
+              </span>
+              <span className="min-w-0">
+                <span className="block font-bold leading-snug text-navy-900 dark:text-white group-hover:text-apple-600 dark:group-hover:text-apple-500 transition-colors">{u.title}</span>
+                <span className="block text-sm leading-snug text-navy-500 dark:text-paper-200 mt-0.5">{u.grammar.title}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export default function SchoolIndex() {
   const [myGrade, setMyGrade] = useState<number | null>(null);
   const progressOf = useGradeProgress();
@@ -76,7 +106,7 @@ export default function SchoolIndex() {
             Học tiếng Anh theo lớp, chắc từng bài.
           </h1>
           <p className="text-lg text-navy-500 dark:text-paper-200 max-w-[34rem]">
-            Mỗi lớp có 4 bài theo chủ đề, đi theo tiến trình của chương trình phổ thông. Mỗi bài gồm từ vựng có phát âm, một điểm ngữ pháp giải thích bằng tiếng Việt và bài luyện tập có chấm điểm.
+            Mỗi lớp có 4 bài theo chủ đề, đi theo tiến trình của chương trình phổ thông. Mỗi bài gồm từ vựng có phát âm, một điểm ngữ pháp giải thích bằng tiếng Việt và bài luyện tập có chấm điểm. Lớp 10–12 có thêm phần cách làm và bài đọc hiểu.
           </p>
         </div>
 
@@ -126,23 +156,40 @@ export default function SchoolIndex() {
               <h2 id={`lv-${level.id}`} className="font-display text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-white">{level.title}</h2>
               <p className="text-sm text-navy-500 dark:text-paper-200">{level.desc}</p>
             </div>
-            <div className={`grid gap-3 ${level.grades.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
-              {level.grades.map((g) => (
-                <GradeTile key={g.grade} g={g} mine={g.grade === myGrade} progress={progressOf(g)} />
-              ))}
-            </div>
+            {level.id === "upper" ? (
+              <>
+                <div className="grid gap-3 lg:grid-cols-3">
+                  {level.grades.map((g) => (
+                    <GradeLessons key={g.grade} g={g} mine={g.grade === myGrade} progress={progressOf(g)} isDone={(id) => progressOf(g).done > 0 && completed.includes(unitKey(g.grade, id))} />
+                  ))}
+                </div>
+                <Link href="/learn/school/cach-lam-bai-thi" className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-navy-900 dark:bg-white/[0.08] text-white px-5 sm:px-6 py-5 hover:bg-navy-700 dark:hover:bg-white/15 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-apple-500">
+                  <span>
+                    <span className="block font-display text-xl font-extrabold">Cách làm đề thi tốt nghiệp</span>
+                    <span className="block text-white/75 mt-1">4 dạng bài, các bước làm, chia thời gian và câu làm thử có giải thích</span>
+                  </span>
+                  <ArrowRight className="w-6 h-6 flex-shrink-0" />
+                </Link>
+              </>
+            ) : (
+              <div className={`grid gap-3 ${level.grades.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
+                {level.grades.map((g) => (
+                  <GradeTile key={g.grade} g={g} mine={g.grade === myGrade} progress={progressOf(g)} />
+                ))}
+              </div>
+            )}
           </section>
         ))}
       </div>
 
       <section className="rounded-3xl bg-hl-200/60 dark:bg-hl-300/10 border border-hl-300 dark:border-hl-300/20 p-6 sm:p-8">
         <h2 className="font-bold text-xl text-navy-900 dark:text-white mb-1">Học một bài thế nào cho nhớ?</h2>
-        <p className="text-navy-500 dark:text-paper-200 mb-6">Mỗi bài khoảng 15 phút. Làm đủ ba bước theo thứ tự.</p>
+        <p className="text-navy-500 dark:text-paper-200 mb-6">Mỗi bài khoảng 15 phút, riêng lớp 10–12 khoảng 30 phút. Làm lần lượt từng bước.</p>
         <ol className="grid sm:grid-cols-3 gap-6">
           {[
             { t: "Từ vựng", d: "Nghe từng từ, đọc to câu ví dụ. Che nghĩa tiếng Việt rồi tự nhớ lại." },
             { t: "Ngữ pháp", d: "Đọc giải thích, chép công thức vào vở, đặt thêm một câu của riêng mình." },
-            { t: "Luyện tập", d: "Làm 4 câu. Đúng từ 3 câu là qua bài. Sai thì đọc lời giải rồi làm lại." },
+            { t: "Luyện tập", d: "Đúng từ ba phần tư số câu là qua bài. Sai thì đọc lời giải rồi làm lại." },
           ].map((s, i) => (
             <li key={s.t} className="flex gap-3">
               <span className="w-8 h-8 rounded-full bg-navy-900 text-white dark:bg-white dark:text-navy-900 grid place-items-center text-sm font-bold flex-shrink-0">{i + 1}</span>
