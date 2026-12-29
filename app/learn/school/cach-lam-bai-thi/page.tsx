@@ -129,6 +129,9 @@ export default function ExamGuidePage() {
       </div>
 
       <aside className="mt-20 rounded-3xl bg-navy-900 dark:bg-white/[0.06] text-white p-6 sm:p-8">
+        <p className="font-display text-2xl font-extrabold mb-2">Đã nắm cách làm?</p>
+        <p className="text-white/70 mb-5">Thử sức với đề đủ 40 câu trong 50 phút, có chấm điểm và giải thích.</p>
+        <Link href="/learn/school/de-thi-thu" className="btn-bump-ember mb-10">Làm đề thi thử <ArrowRight className="w-4 h-4" /></Link>
         <p className="font-display text-2xl font-extrabold mb-2">Còn yếu ngữ pháp hay từ vựng?</p>
         <p className="text-white/70 mb-6">Học lại từ lớp 10. Mỗi bài có các bước làm, câu mẫu và 8 câu luyện tập.</p>
         <div className="flex flex-wrap gap-3">

@@ -61,7 +61,7 @@ export default function GradePage() {
 
       {g.units.some((u) => u.guide) && (
         <p className="mb-6 text-[17px] leading-relaxed text-navy-700 dark:text-paper-100">
-          Mỗi bài khoảng 30 phút: học từ, hiểu ngữ pháp, xem cách làm qua một câu mẫu, đọc một đoạn văn ngắn rồi làm 8 câu luyện tập.{" "}
+          Mỗi bài khoảng {g.grade <= 5 ? 20 : 30} phút: học từ, hiểu ngữ pháp, xem cách làm qua một câu mẫu, đọc một đoạn văn ngắn rồi làm 8 câu luyện tập.{" "}
           {g.grade >= 10 && <Link href="/learn/school/cach-lam-bai-thi" className="font-bold text-apple-600 dark:text-apple-500 underline underline-offset-4">Xem cách làm đề thi tốt nghiệp</Link>}
         </p>
       )}

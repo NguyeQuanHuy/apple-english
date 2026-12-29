@@ -106,7 +106,7 @@ export default function SchoolIndex() {
             Học tiếng Anh theo lớp, chắc từng bài.
           </h1>
           <p className="text-lg text-navy-500 dark:text-paper-200 max-w-[34rem]">
-            Mỗi lớp có 4 bài theo chủ đề, đi theo tiến trình của chương trình phổ thông. Mỗi bài gồm từ vựng có phát âm, một điểm ngữ pháp giải thích bằng tiếng Việt và bài luyện tập có chấm điểm. Lớp 6–12 có thêm phần cách làm và bài đọc hiểu.
+            Mỗi lớp có 4 bài theo chủ đề, đi theo tiến trình của chương trình phổ thông. Mỗi bài gồm từ vựng có phát âm, một điểm ngữ pháp giải thích bằng tiếng Việt và bài luyện tập có chấm điểm. Bài nào cũng có cách làm và bài đọc hiểu.
           </p>
         </div>
 
@@ -163,13 +163,22 @@ export default function SchoolIndex() {
                     <GradeLessons key={g.grade} g={g} mine={g.grade === myGrade} progress={progressOf(g)} isDone={(id) => progressOf(g).done > 0 && completed.includes(unitKey(g.grade, id))} />
                   ))}
                 </div>
-                <Link href="/learn/school/cach-lam-bai-thi" className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-navy-900 dark:bg-white/[0.08] text-white px-5 sm:px-6 py-5 hover:bg-navy-700 dark:hover:bg-white/15 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-apple-500">
+                <div className="mt-3 grid gap-3 lg:grid-cols-2">
+                <Link href="/learn/school/cach-lam-bai-thi" className="flex items-center justify-between gap-4 rounded-2xl bg-navy-900 dark:bg-white/[0.08] text-white px-5 sm:px-6 py-5 hover:bg-navy-700 dark:hover:bg-white/15 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-apple-500">
                   <span>
                     <span className="block font-display text-xl font-extrabold">Cách làm đề thi tốt nghiệp</span>
                     <span className="block text-white/75 mt-1">4 dạng bài, các bước làm, chia thời gian và câu làm thử có giải thích</span>
                   </span>
                   <ArrowRight className="w-6 h-6 flex-shrink-0" />
                 </Link>
+                <Link href="/learn/school/de-thi-thu" className="flex items-center justify-between gap-4 rounded-2xl bg-navy-900 dark:bg-white/[0.08] text-white px-5 sm:px-6 py-5 hover:bg-navy-700 dark:hover:bg-white/15 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-apple-500">
+                  <span>
+                    <span className="block font-display text-xl font-extrabold">Đề thi thử tốt nghiệp</span>
+                    <span className="block text-white/75 mt-1">40 câu, 50 phút, chấm điểm ngay và giải thích từng câu</span>
+                  </span>
+                  <ArrowRight className="w-6 h-6 flex-shrink-0" />
+                </Link>
+                </div>
               </>
             ) : (
               <div className={`grid gap-3 ${level.grades.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
@@ -184,7 +193,7 @@ export default function SchoolIndex() {
 
       <section className="rounded-3xl bg-hl-200/60 dark:bg-hl-300/10 border border-hl-300 dark:border-hl-300/20 p-6 sm:p-8">
         <h2 className="font-bold text-xl text-navy-900 dark:text-white mb-1">Học một bài thế nào cho nhớ?</h2>
-        <p className="text-navy-500 dark:text-paper-200 mb-6">Mỗi bài khoảng 15 phút, riêng lớp 6–12 khoảng 30 phút. Làm lần lượt từng bước.</p>
+        <p className="text-navy-500 dark:text-paper-200 mb-6">Mỗi bài khoảng 20 đến 30 phút. Làm lần lượt từng bước.</p>
         <ol className="grid sm:grid-cols-3 gap-6">
           {[
             { t: "Từ vựng", d: "Nghe từng từ, đọc to câu ví dụ. Che nghĩa tiếng Việt rồi tự nhớ lại." },

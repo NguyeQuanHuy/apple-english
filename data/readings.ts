@@ -1,5 +1,7 @@
 /** Graded short readings (A1 → B1), written for Apple English. Each sentence carries its Vietnamese meaning. */
 
+import { READINGS_MORE } from "./readings-more";
+
 export type ReadingSentence = { en: string; vi: string };
 /** `w` is the word or phrase exactly as it appears in the text. */
 export type ReadingWord = { w: string; vi: string; note?: string };
@@ -17,7 +19,7 @@ export type Reading = {
 
 const s = (en: string, vi: string): ReadingSentence => ({ en, vi });
 
-export const READINGS: Reading[] = [
+const BASE: Reading[] = [
   // ───────── A1 ─────────
   {
     id: "morning",
@@ -560,6 +562,9 @@ export const READINGS: Reading[] = [
     ],
   },
 ];
+
+/** Ordered A1 → B1, so "next" always moves on in difficulty. */
+export const READINGS: Reading[] = [...BASE, ...READINGS_MORE].sort((x, y) => x.level.localeCompare(y.level));
 
 export const getReading = (id: string) => READINGS.find((r) => r.id === id);
 export const readingKey = (id: string) => `read-${id}`;

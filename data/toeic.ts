@@ -1,3 +1,5 @@
+import { TOEIC_MORE } from "./toeic-more";
+
 export type ToeicWord = { en: string; pos: string; vi: string; example: string };
 export type ToeicQuestion = { id: string; part: number; question: string; options: string[]; correctIndex: number; explain?: string; passage?: string };
 export type ToeicTheme = { id: string; title: string; emoji?: string; description: string; words?: ToeicWord[]; questions?: ToeicQuestion[]; timeLimitSec?: number };
@@ -327,7 +329,7 @@ export interface ToeicTest {
   questions: ToeicQuestion[];
 };
 
-export const TOEIC_TESTS: ToeicTest[] = [
+const BASE_TESTS: ToeicTest[] = [
   {
     id: "toeic-mini-1",
     title: "Mini Test 1 — Part 5 căn bản",
@@ -509,3 +511,5 @@ export const TOEIC_TESTS: ToeicTest[] = [
     ]
   }
 ];
+
+export const TOEIC_TESTS: ToeicTest[] = [...BASE_TESTS, ...TOEIC_MORE];

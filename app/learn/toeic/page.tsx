@@ -374,7 +374,7 @@ export default function ToeicIndex() {
       {/* Tests */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 mb-20">
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-white mb-2">Đề mini có bấm giờ</h2>
-        <p className="text-navy-500 dark:text-paper-200 mb-7 max-w-2xl">Mỗi đề tập trung một Part, làm trong vài phút. Xong được chấm điểm và xem giải thích từng câu.</p>
+        <p className="text-navy-500 dark:text-paper-200 mb-7 max-w-2xl">Mỗi đề tập trung một Part, riêng đề 7 gộp Part 5, 6 và 7. Xong được chấm điểm và xem giải thích từng câu.</p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {TOEIC_TESTS.map((t, i) => (
             <TestCard key={t.id} t={t} index={i} result={scores[t.id]} />

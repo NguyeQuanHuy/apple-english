@@ -26,6 +26,7 @@ function describeScore(id: string): { name: string; href: string; kind: string }
     for (const g of SCHOOL_GRADES) for (const u of g.units)
       if (unitKey(g.grade, u.id) === id) return { name: `Lớp ${g.grade}: ${u.title}`, href: `/learn/school/${g.grade}/${u.id}`, kind: "Bài học ở trường" };
   }
+  if (id === "thpt-mock-1") return { name: "Đề thi thử tốt nghiệp THPT", href: "/learn/school/de-thi-thu", kind: "Đề thi thử" };
   if (id === "mistakes-quiz") return { name: "Lỗi sai người Việt hay mắc", href: "/learn/mistakes", kind: "Tự kiểm tra" };
   if (id.startsWith("topic-")) {
     const topic = TOPICS.find((t) => `topic-${t.id}` === id);

@@ -178,7 +178,7 @@ export default function TestPage() {
         </motion.div>
       </AnimatePresence>
 
-      <div className="fixed bottom-0 inset-x-0 bg-white/95 dark:bg-navy-900/95 backdrop-blur border-t border-ink-900/8 dark:border-paper-50/8 py-4">
+      <div className="fixed bottom-0 inset-x-0 z-50 bg-white dark:bg-navy-900 border-t border-navy-900/10 dark:border-white/10 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
           <button
             onClick={() => setCurrentIdx(Math.max(0, currentIdx - 1))}
@@ -255,6 +255,12 @@ function ReviewScreen({
                 <div className="text-sm font-semibold text-apple-600 dark:text-apple-500 mb-2">
                   Part {q.part}
                 </div>
+                {q.passage && (
+                  <details className="mb-3 text-sm">
+                    <summary className="cursor-pointer font-semibold text-navy-700 dark:text-paper-100">Xem lại đoạn văn</summary>
+                    <div className="mt-2 whitespace-pre-wrap leading-relaxed text-navy-700 dark:text-paper-100">{q.passage}</div>
+                  </details>
+                )}
                 <div className="font-semibold">{q.question}</div>
                 <div className="mt-3 text-sm">
                   <div className="flex items-start gap-2 text-rose-500">

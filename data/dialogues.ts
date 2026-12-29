@@ -1,5 +1,7 @@
 /** Real-life two-person dialogues for listening and role-play practice. */
 
+import { DIALOGUES_MORE } from "./dialogues-more";
+
 export type DialogueLine = { s: "a" | "b"; en: string; vi: string };
 export type KeyPhrase = { en: string; vi: string; note: string };
 export type Dialogue = {
@@ -519,7 +521,7 @@ const ALL: Dialogue[] = [
 ];
 
 /** Ordered A1 → B1, so "next" always moves on in difficulty. */
-export const DIALOGUES: Dialogue[] = [...ALL].sort((x, y) => x.level.localeCompare(y.level));
+export const DIALOGUES: Dialogue[] = [...ALL, ...DIALOGUES_MORE].sort((x, y) => x.level.localeCompare(y.level));
 
 export const getDialogue = (id: string) => DIALOGUES.find((d) => d.id === id);
 export const dialogueKey = (id: string) => `talk-${id}`;

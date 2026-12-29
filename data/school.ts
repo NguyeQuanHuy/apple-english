@@ -1,5 +1,6 @@
 import type { SchoolGrade } from "./school-types";
-import { PRIMARY } from "./school-primary";
+import { PRIMARY as PRIMARY_BASE } from "./school-primary";
+import { PRIMARY_GUIDES } from "./school-primary-guides";
 import { LOWER_SECONDARY as LOWER_BASE } from "./school-lower";
 import { LOWER_GUIDES } from "./school-lower-guides";
 import { UPPER_SECONDARY as UPPER_BASE } from "./school-upper";
@@ -16,6 +17,7 @@ const withGuides = (grades: SchoolGrade[], guides: typeof UPPER_GUIDES): SchoolG
   }),
 }));
 
+const PRIMARY = withGuides(PRIMARY_BASE, PRIMARY_GUIDES);
 const LOWER_SECONDARY = withGuides(LOWER_BASE, LOWER_GUIDES);
 const UPPER_SECONDARY = withGuides(UPPER_BASE, UPPER_GUIDES);
 
