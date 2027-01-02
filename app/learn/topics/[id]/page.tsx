@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Lightbulb, RotateCcw, X } from "lucide-react";
 import { TOPICS, type VocabItem, type Phrase, type QuizQ } from "@/data/topics";
 import { useProgress } from "@/lib/store";
+import { playVoice, stopVoice, voiceAnswer, voiceResult } from "@/lib/voice";
 import { SpeakButton } from "@/components/SpeakButton";
 
 type TabId = "basic" | "advanced" | "phrases" | "quiz";
@@ -191,9 +192,15 @@ function QuizRunner({ questions, topicId, nextTopic }: { questions: QuizQ[]; top
   const q = questions[idx];
   const isCorrect = picked === q?.correctIndex;
 
+  useEffect(() => {
+    playVoice("chon-dap-an");
+    return stopVoice;
+  }, []);
+
   function submit() {
     if (picked === null) return;
     setReveal(true);
+    voiceAnswer(picked === q.correctIndex);
     if (picked === q.correctIndex) setCorrect((c) => c + 1);
   }
   function nextQ() {
@@ -204,6 +211,7 @@ function QuizRunner({ questions, topicId, nextTopic }: { questions: QuizQ[]; top
       addXp(correct * 5 + 15, `topic-quiz:${topicId}`);
       recordTestScore(`topic-${topicId}`, correct, questions.length);
       setDone(true);
+      voiceResult(correct >= questions.length / 2);
     }
   }
   function retry() {

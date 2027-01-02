@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { CheckCircle2, XCircle, RotateCcw } from "lucide-react";
 import type { SentencePuzzle } from "@/data/beginner-lessons";
 import { AudioButton } from "./audio-button";
+import { voiceAnswer, voiceRetry } from "@/lib/voice";
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -52,6 +53,8 @@ export function SentenceBuilderView({
     if (built.length === 0) return;
     const ok = built.join(" ") === puzzle.target;
     setResult(ok ? "correct" : "wrong");
+    if (ok) voiceAnswer(true);
+    else voiceRetry();
   }
 
   function nextPuzzle() {

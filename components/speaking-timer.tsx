@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Mic, RotateCcw, Square } from "lucide-react";
+import { playVoice, stopVoice } from "@/lib/voice";
 
 const PREP = 60;
 const TALK = 120;
@@ -34,6 +35,7 @@ export function SpeakingTimer({ points }: { points: string[] }) {
     alive.current = true;
     return () => {
       alive.current = false;
+      stopVoice();
       if (rec.current?.state === "recording") rec.current.stop();
       release();
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
@@ -41,6 +43,7 @@ export function SpeakingTimer({ points }: { points: string[] }) {
   }, []);
 
   const startTalk = () => {
+    stopVoice();
     window.speechSynthesis?.cancel();
     if (stream.current) {
       try {
@@ -74,12 +77,20 @@ export function SpeakingTimer({ points }: { points: string[] }) {
   // Counts against the clock, so a phone that sleeps the tab does not stretch the time.
   useEffect(() => {
     if (stage !== "prep" && stage !== "talk") return;
+    let live = true;
     const id = setInterval(() => {
       const s = Math.max(0, Math.ceil((endAt.current - Date.now()) / 1000));
       setLeft(s);
-      if (s === 0) (stage === "prep" ? startTalk : finish)();
+      if (s > 0) return;
+      clearInterval(id);
+      if (stage === "talk") return finish();
+      // The cue plays before recording starts, so it is not on the learner's recording.
+      playVoice("het-gio").then(() => { if (live) startTalk(); });
     }, 250);
-    return () => clearInterval(id);
+    return () => {
+      live = false;
+      clearInterval(id);
+    };
   }, [stage]);
 
   const start = async () => {
@@ -97,6 +108,7 @@ export function SpeakingTimer({ points }: { points: string[] }) {
     endAt.current = Date.now() + PREP * 1000;
     setLeft(PREP);
     setStage("prep");
+    playVoice("chuan-bi");
   };
 
   return (

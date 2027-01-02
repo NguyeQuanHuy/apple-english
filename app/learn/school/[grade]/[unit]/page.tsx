@@ -7,6 +7,7 @@ import { HowTo, Reading } from "@/components/school-guide";
 import { getGrade, passMark, unitKey, type SchoolQuiz, type SchoolUnit } from "@/data/school";
 import { useProgress } from "@/lib/store";
 import { shuffleOptions } from "@/lib/games";
+import { voiceAnswer, voiceResult } from "@/lib/voice";
 import { SpeakButton } from "@/components/SpeakButton";
 
 type Step = "words" | "grammar" | "howto" | "reading" | "quiz";
@@ -103,6 +104,7 @@ function Quiz({ grade, unit, onFinish }: { grade: number; unit: SchoolUnit; onFi
   function choose(i: number) {
     if (reveal) return;
     setPicked(i);
+    voiceAnswer(i === q.correctIndex);
     setResults((r) => [...r, i === q.correctIndex]);
   }
   function next() {
@@ -111,6 +113,7 @@ function Quiz({ grade, unit, onFinish }: { grade: number; unit: SchoolUnit; onFi
       setPicked(null);
     } else {
       setDone(true);
+      voiceResult(results.filter(Boolean).length >= passMark(qs.length));
       onFinish(results.filter(Boolean).length);
     }
   }

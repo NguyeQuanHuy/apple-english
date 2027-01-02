@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Check, X } from "lucide-react";
 import type { SchoolQuiz } from "@/data/school";
 import { shuffleOptions } from "@/lib/games";
+import { voiceAnswer } from "@/lib/voice";
 
 function Question({ q, n, onAnswer }: { q: SchoolQuiz; n: number; onAnswer: (ok: boolean) => void }) {
   const [picked, setPicked] = useState<number | null>(null);
@@ -22,6 +23,7 @@ function Question({ q, n, onAnswer }: { q: SchoolQuiz; n: number; onAnswer: (ok:
               disabled={reveal}
               onClick={() => {
                 setPicked(i);
+                voiceAnswer(i === q.correctIndex);
                 onAnswer(i === q.correctIndex);
               }}
               className={`min-h-12 flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 text-left font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-apple-500 ${

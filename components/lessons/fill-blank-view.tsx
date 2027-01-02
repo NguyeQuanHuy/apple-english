@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { CheckCircle2, XCircle, Lightbulb } from "lucide-react";
 import type { FillBlankItem } from "@/data/beginner-lessons";
 import { AudioButton } from "./audio-button";
+import { voiceAnswer } from "@/lib/voice";
 import { normalize, similarity } from "@/lib/audio";
 
 export function FillBlankView({
@@ -30,10 +31,12 @@ export function FillBlankView({
 
     if (accepted.includes(normalized)) {
       setResult("correct");
+      voiceAnswer(true);
     } else {
       // Check if close (typo)
       const closeMatch = accepted.some((a) => similarity(normalized, a) >= 0.75);
       setResult(closeMatch ? "close" : "wrong");
+      voiceAnswer(false);
     }
     setReveal(true);
   }

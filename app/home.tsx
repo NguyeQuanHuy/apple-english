@@ -11,6 +11,7 @@ const BEGINNER_LESSONS = [...A1_LESSONS, ...EXTRA_LESSONS];
 const BEGINNER_PATH = [...A1_PATH, ...EXTRA_PATH];
 import { TOPICS } from "@/data/topics";
 import { POSTS } from "@/lib/blog";
+import { CoachLine } from "@/components/coach-voice";
 import { SpeakButton } from "@/components/SpeakButton";
 import dynamic from "next/dynamic";
 import { FlipBook } from "@/components/flip-book";
@@ -56,6 +57,7 @@ function Hero({ nextLesson, hasStarted }: { nextLesson: { id: string; title: str
             </Link>
           </div>
           <p className="mt-5 text-sm text-navy-400 dark:text-paper-200/70">Miễn phí, không cần tạo tài khoản để bắt đầu.</p>
+          <CoachLine id={hasStarted ? "chao-lai" : "chao-moi"} className="relative z-10 mt-6" />
         </div>
         <FlipBook className="w-full max-w-[600px] mx-auto min-w-0" />
       </div>
@@ -193,6 +195,7 @@ function TodayPanel({ nextLesson }: { nextLesson: { id: string; title: string; s
             </div>
           </div>
 
+          <CoachLine id={goalDone ? "hen-mai" : "moi-ngay"} className="mb-6" />
           <div className="mb-6 overflow-x-auto"><WeekStrip activeDays={activeDays || []} /></div>
 
           {nextLesson ? (
@@ -405,6 +408,7 @@ export function Home({ n }: { n: SkillCount }) {
     <div className="pb-20 md:pb-0">
       <div className="hero-slot">
         {skin === "vo" ? <Hero nextLesson={nextLesson} hasStarted={hasStarted} /> : <SkinHero skin={skin} startHref={startHref} hasStarted={hasStarted} completed={completed} />}
+        {skin !== "vo" && <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-10"><CoachLine id={hasStarted ? "chao-lai" : "chao-moi"} /></div>}
       </div>
       {hasStarted && <TodayPanel nextLesson={nextLesson} />}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 mb-20"><LevelPicker /></section>

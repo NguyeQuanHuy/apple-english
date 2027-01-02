@@ -10,6 +10,7 @@ import { useProgress } from "@/lib/store";
 import { SearchButton } from "./search-box";
 import { AI_READY } from "@/lib/ai-client";
 import { useEffect, useRef, useState } from "react";
+import { VoiceToggle } from "./coach-voice";
 
 type NavItem = { href: string; label: string; desc?: string; Icon: typeof Home };
 
@@ -109,7 +110,7 @@ export function TopBar() {
   return (
     <>
       <header className="sticky top-0 z-40 backdrop-blur-md bg-[rgb(var(--bg)/0.85)] border-b border-navy-900/[0.07] dark:border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           <Logo />
           <nav className="hidden lg:flex items-center gap-0.5" aria-label="Điều hướng chính">
             <SkillsMenu pathname={pathname} />
@@ -118,7 +119,7 @@ export function TopBar() {
                 key={n.href}
                 href={n.href}
                 aria-current={isActive(n.href) ? "page" : undefined}
-                className={`${n.href === "/blog" ? "hidden xl:block" : ""} px-2.5 xl:px-3 py-2 rounded-xl text-[15px] font-semibold whitespace-nowrap transition-colors ${
+                className={`${n.href === "/blog" || n.href === "/level-test" ? "hidden xl:block" : ""} px-2.5 xl:px-3 py-2 rounded-xl text-[15px] font-semibold whitespace-nowrap transition-colors ${
                   isActive(n.href)
                     ? "text-navy-900 bg-navy-900/[0.06] dark:text-white dark:bg-white/10"
                     : "text-navy-500 hover:text-navy-900 dark:text-paper-200 dark:hover:text-white"
@@ -128,20 +129,21 @@ export function TopBar() {
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-1 sm:gap-1.5">
+          <div className="flex items-center gap-0.5 sm:gap-1.5">
             <SearchButton className="p-2 rounded-xl text-navy-700 dark:text-paper-100 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors"><Search className="w-[19px] h-[19px]" /></SearchButton>
             {mounted && (
               <>
                 <span className="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-sm font-bold text-apple-600 dark:text-apple-500 bg-apple-50 dark:bg-apple-500/15" title={`${streak} ngày học liên tiếp`}>
                   <Flame className="w-4 h-4" fill="currentColor" /> {streak}
                 </span>
-                <span className="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-sm font-bold text-amber-700 dark:text-hl-300 bg-hl-200/70 dark:bg-hl-300/15" title={`${xp} XP tích luỹ`}>
+                <span className="hidden 2xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-sm font-bold text-amber-700 dark:text-hl-300 bg-hl-200/70 dark:bg-hl-300/15" title={`${xp} XP tích luỹ`}>
                   <Sparkles className="w-4 h-4" /> {xp}
                 </span>
               </>
             )}
             <UserMenu />
             <SkinButton className="hidden sm:inline-flex p-2 rounded-xl text-navy-500 dark:text-paper-200 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors" />
+            <VoiceToggle className="hidden sm:inline-flex p-2 rounded-xl text-navy-500 dark:text-paper-200 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors" />
             {skin !== "ai" && <button onClick={toggle} aria-label={theme === "light" ? "Bật giao diện tối" : "Bật giao diện sáng"} className="p-2 rounded-xl text-navy-500 dark:text-paper-200 hover:bg-navy-900/5 dark:hover:bg-white/10 transition-colors">
               {theme === "light" ? <Moon className="w-[18px] h-[18px]" /> : <Sun className="w-[18px] h-[18px]" />}
             </button>}
@@ -193,6 +195,7 @@ export function TopBar() {
               ))}
                 </div>
               ))}
+              <VoiceToggle label className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-semibold text-navy-700 dark:text-paper-100 hover:bg-navy-900/[0.04] dark:hover:bg-white/5" />
               <SkinButton label className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-semibold text-navy-700 dark:text-paper-100 hover:bg-navy-900/[0.04] dark:hover:bg-white/5" />
             </nav>
           </div>

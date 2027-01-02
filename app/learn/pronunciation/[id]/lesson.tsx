@@ -2,10 +2,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Volume2, X } from "lucide-react";
+import { CoachLine } from "@/components/coach-voice";
 import { SpeakButton } from "@/components/SpeakButton";
 import { pronKey, type PronLesson, type PronPair, type PronWord } from "@/data/pronunciation";
 import { useProgress } from "@/lib/store";
 import { useTTS } from "@/lib/useTTS";
+import { playVoice, stopVoice, voiceAnswer, voiceOn, voiceResult } from "@/lib/voice";
 
 const H2 = "font-display text-2xl font-extrabold text-navy-900 dark:text-white";
 const CARD = "rounded-2xl bg-white dark:bg-navy-900 border border-navy-900/[0.08] dark:border-white/10";
@@ -42,7 +44,10 @@ function ListenGame({ lesson }: { lesson: PronLesson }) {
   const recordTestScore = useProgress((s) => s.recordTestScore);
   const addXp = useProgress((s) => s.addXp);
 
-  useEffect(() => setSupported("speechSynthesis" in window), []);
+  useEffect(() => {
+    setSupported("speechSynthesis" in window);
+    return stopVoice;
+  }, []);
   useEffect(() => {
     if (picked !== null) nextRef.current?.focus({ preventScroll: true });
   }, [picked]);
@@ -57,7 +62,11 @@ function ListenGame({ lesson }: { lesson: PronLesson }) {
     setI(0);
     setScore(0);
     setPicked(null);
-    speak(word(rs[0]));
+    if (rounds || !voiceOn()) return speak(word(rs[0]));
+    const guide = playVoice("nghe-chon-tu");
+    // Safari only speaks later if speech was first used inside the tap.
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+    guide.then((o) => { if (o !== "stopped") speak(word(rs[0])); });
   };
 
   if (!rounds)
@@ -88,11 +97,14 @@ function ListenGame({ lesson }: { lesson: PronLesson }) {
       recordTestScore(pronKey(lesson.id), s, rounds.length);
       addXp(s * 2, pronKey(lesson.id));
     }
+    if (n === r.answer) voiceAnswer(true);
+    else playVoice(Math.random() < 0.5 ? "sai-1" : "nghe-lai").then((o) => { if (o === "ended") speak(word(r)); });
   };
   const next = () => {
     setPicked(null);
     setI(i + 1);
     if (rounds[i + 1]) speak(word(rounds[i + 1]));
+    else voiceResult(score >= 5);
   };
 
   return (
@@ -156,7 +168,8 @@ export function PronLessonView({ lesson, next }: { lesson: PronLesson; next?: Pr
 
       <div className="space-y-12">
         <section>
-          <h2 className={`${H2} mb-4`}>Đặt miệng thế nào</h2>
+          <h2 className={`${H2} mb-3`}>Đặt miệng thế nào</h2>
+          <CoachLine id="nhin-guong" className="mb-4" />
           <ol className={`${CARD} divide-y divide-navy-900/[0.07] dark:divide-white/10`}>
             {lesson.steps.map((s, i) => (
               <li key={s} className="flex gap-4 p-4 sm:p-5">
@@ -170,7 +183,7 @@ export function PronLessonView({ lesson, next }: { lesson: PronLesson; next?: Pr
 
         <section>
           <h2 className={`${H2} mb-1`}>Nghe từng cặp</h2>
-          <p className="text-navy-500 dark:text-paper-200 mb-4">Bấm nghe từ bên trái rồi bên phải, đọc to theo.</p>
+          <CoachLine id="nghe-doc-theo" className="mt-2 mb-4" />
           <ul className={`${CARD} divide-y divide-navy-900/[0.07] dark:divide-white/10`}>
             {lesson.pairs.map((p) => (
               <li key={p[0].en} className="grid sm:grid-cols-2 gap-4 p-4 sm:p-5"><Word w={p[0]} /><Word w={p[1]} /></li>

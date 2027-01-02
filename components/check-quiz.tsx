@@ -3,6 +3,7 @@ import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import type { Question } from "@/data/grammar";
 import { useProgress } from "@/lib/store";
+import { voiceAnswer, voiceResult } from "@/lib/voice";
 
 /** A few multiple-choice questions with instant explanations. Finishing marks `doneKey` complete. */
 export function CheckQuiz({ questions, doneKey, title, intro, doneText, xp = 15 }: { questions: Question[]; doneKey: string; title: string; intro: string; doneText: string; xp?: number }) {
@@ -18,7 +19,10 @@ export function CheckQuiz({ questions, doneKey, title, intro, doneText, xp = 15 
     if (answers[qi] !== null) return;
     const nextAnswers = answers.map((a, i) => (i === qi ? oi : a));
     setAnswers(nextAnswers);
-    if (nextAnswers.every((a) => a !== null)) {
+    const last = nextAnswers.every((a) => a !== null);
+    if (last) voiceResult(nextAnswers.filter((a, i) => a === questions[i].correctIndex).length >= questions.length / 2);
+    else voiceAnswer(oi === questions[qi].correctIndex);
+    if (last) {
       const first = !completed.includes(doneKey);
       const gain = first ? xp : 5;
       setEarned(gain);

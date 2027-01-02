@@ -1,5 +1,6 @@
 ﻿"use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { stopVoice } from "./voice";
 type TTSOptions = { rate?: number; pitch?: number; lang?: string };
 export type TTSState = "idle" | "speaking" | "unsupported";
 export function useTTS(options: TTSOptions = {}) {
@@ -25,6 +26,7 @@ export function useTTS(options: TTSOptions = {}) {
   }, [supported]);
   const speak = useCallback((text: string) => {
     if (!supported) return;
+    stopVoice();
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = lang; utter.rate = rate; utter.pitch = pitch;

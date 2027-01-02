@@ -2,6 +2,8 @@
 // No external service, no API key, free forever
 // Supported in: Chrome, Edge, Safari, Coc Coc (good for VN users)
 
+import { stopVoice } from "./voice";
+
 let voices: SpeechSynthesisVoice[] = [];
 let voicesLoaded = false;
 
@@ -33,6 +35,7 @@ export function isRecognitionSupported(): boolean {
 export function speak(text: string, opts: { rate?: number; lang?: string } = {}) {
   if (!isSpeechSupported()) return;
   // Cancel any ongoing speech
+  stopVoice();
   window.speechSynthesis.cancel();
 
   if (!voicesLoaded) loadVoices();

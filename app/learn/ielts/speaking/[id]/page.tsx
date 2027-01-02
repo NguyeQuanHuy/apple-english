@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CoachLine } from "@/components/coach-voice";
 import { CARD, H2, IeltsHeader, NextLink, PhraseList, QAList, TIP } from "@/components/ielts-parts";
 import { SpeakButton } from "@/components/SpeakButton";
 import { SpeakingTimer } from "@/components/speaking-timer";
@@ -30,6 +31,7 @@ export default async function SpeakingPage({ params }: Params) {
         <section>
           <h2 className={`${H2} mb-1`}>Part 1: hỏi đáp ngắn</h2>
           <p className="text-navy-500 dark:text-paper-200 mb-4">Tự trả lời thành tiếng trước, rồi mới mở câu mẫu.</p>
+          <CoachLine id="den-luot" className="mb-4" />
           <QAList items={t.part1} />
           <p className={`${TIP} mt-4`}><b>Mẹo:</b> {t.tip}</p>
         </section>

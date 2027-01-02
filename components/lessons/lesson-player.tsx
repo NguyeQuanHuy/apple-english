@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, CheckCircle2, X, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useProgress } from "@/lib/store";
+import { voiceAnswer, voiceResult } from "@/lib/voice";
 import { useRouter } from "next/navigation";
 import type { Lesson, LessonStep, QuizQ } from "@/data/beginner-lessons";
 import { AudioButton, SlowAudioButton } from "./audio-button";
@@ -30,6 +31,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       addXp(lesson.xpReward, `lesson:${lesson.id}`);
       markLessonComplete(lesson.id);
       setDone(true);
+      voiceResult(true);
     }
   }
 
@@ -226,6 +228,7 @@ function QuizView({ questions, onComplete }: { questions: QuizQ[]; onComplete: (
   function submit() {
     if (picked === null) return;
     setShowResult(true);
+    voiceAnswer(picked === q.correctIndex);
   }
   function nextQ() {
     if (qIdx < questions.length - 1) {
