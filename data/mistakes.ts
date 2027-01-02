@@ -1,5 +1,7 @@
 /** Common English mistakes Vietnamese speakers make, with the fix and the reason. */
 
+import { MISTAKES_MORE } from "./mistakes-more";
+
 export type MistakeGroup = "grammar" | "words" | "sound" | "talk";
 export type Mistake = { id: string; group: MistakeGroup; wrong: string; right: string; why: string };
 
@@ -10,7 +12,7 @@ export const MISTAKE_GROUPS: { id: MistakeGroup; title: string; desc: string }[]
   { id: "talk", title: "Giao tiếp", desc: "Đúng ngữ pháp nhưng nghe lạ hoặc thiếu lịch sự" },
 ];
 
-export const MISTAKES: Mistake[] = [
+const BASE: Mistake[] = [
   // Grammar
   { id: "g1", group: "grammar", wrong: "She go to work by bus.", right: "She goes to work by bus.", why: "Ở thì hiện tại đơn, chủ ngữ he/she/it thì động từ thêm -s hoặc -es. Tiếng Việt không chia động từ nên rất dễ quên." },
   { id: "g2", group: "grammar", wrong: "I am agree with you.", right: "I agree with you.", why: "\"Agree\" đã là động từ, không cần \"am\". Lỗi này đến từ cách nói \"tôi thì đồng ý\"." },
@@ -49,3 +51,6 @@ export const MISTAKES: Mistake[] = [
   { id: "t5", group: "talk", wrong: "A: You don't like durian? — B: Yes, I don't.", right: "A: You don't like durian? — B: No, I don't.", why: "Tiếng Anh trả lời theo sự thật: không thích thì \"No, I don't\", dù câu hỏi là phủ định." },
   { id: "t6", group: "talk", wrong: "I'm fine, thank you. And you?", right: "Pretty good, thanks! How about you?", why: "Câu sách giáo khoa không sai, nhưng nghe như học thuộc. Thử \"Pretty good\", \"Not bad\", \"Busy but good\"." },
 ];
+
+/** Kept in group order, so the full list reads grammar, words, sound, talk. */
+export const MISTAKES: Mistake[] = MISTAKE_GROUPS.flatMap((g) => [...BASE, ...MISTAKES_MORE].filter((m) => m.group === g.id));

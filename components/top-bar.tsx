@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, Moon, Sparkles, Sun, Menu, X, ChevronDown, Search, BookOpen, Target, Languages, Gamepad2, BarChart2, FileText, Home, GraduationCap, BookOpenText, MessagesSquare, SpellCheck, Compass, PencilRuler, Headphones, AudioLines, Bot, MonitorPlay } from "lucide-react";
+import { Flame, Moon, Sparkles, Sun, Menu, X, ChevronDown, Search, BookOpen, Target, Languages, Gamepad2, BarChart2, FileText, Home, GraduationCap, BookOpenText, MessagesSquare, SpellCheck, Compass, PencilRuler, Headphones, AudioLines, Bot, MonitorPlay, PenLine } from "lucide-react";
 import { useTheme } from "./theme-provider";
 import { UserMenu } from "./UserMenu";
 import { LogoMark } from "./logo";
@@ -15,19 +15,20 @@ type NavItem = { href: string; label: string; desc?: string; Icon: typeof Home }
 
 const SKILLS: NavItem[] = [
   { href: "/learn/grammar", label: "Ngữ pháp", desc: "Công thức, ví dụ, lỗi hay gặp", Icon: PencilRuler },
-  { href: "/learn/topics", label: "Từ vựng", desc: "14 chủ đề đời sống", Icon: Languages },
+  { href: "/learn/topics", label: "Từ vựng", desc: "20 chủ đề đời sống", Icon: Languages },
   { href: "/learn/toeic/listening", label: "Nghe", desc: "Câu hỏi và câu đáp", Icon: Headphones },
   { href: "/learn/talk", label: "Nói", desc: "Hội thoại nhập vai", Icon: MessagesSquare },
   ...(AI_READY ? [{ href: "/learn/chat", label: "Trò chuyện với AI", desc: "Nói tự do, được sửa câu", Icon: Bot }] : []),
   { href: "/learn/video", label: "Học qua video", desc: "Phụ đề Anh Việt cho YouTube", Icon: MonitorPlay },
   { href: "/learn/reading", label: "Đọc", desc: "Truyện ngắn có dịch", Icon: BookOpenText },
-  { href: "/tools/ipa", label: "Phát âm", desc: "Tra phiên âm từng từ", Icon: AudioLines },
-  { href: "/learn/mistakes", label: "Lỗi sai hay gặp", desc: "30 lỗi của người Việt", Icon: SpellCheck },
+  { href: "/learn/pronunciation", label: "Phát âm", desc: "12 bài luyện âm khó", Icon: AudioLines },
+  { href: "/learn/mistakes", label: "Lỗi sai hay gặp", desc: "50 lỗi của người Việt", Icon: SpellCheck },
   { href: "/games", label: "Mini games", desc: "Mỗi ván khoảng 1 phút", Icon: Gamepad2 },
 ];
 const COURSES: NavItem[] = [
   { href: "/learn/beginner", label: "Lộ trình mất gốc", Icon: BookOpen },
   { href: "/learn/toeic", label: "Luyện TOEIC", Icon: Target },
+  { href: "/learn/ielts", label: "Luyện IELTS", Icon: PenLine },
   { href: "/learn/school", label: "Học sinh lớp 3–12", Icon: GraduationCap },
 ];
 const OTHER: NavItem[] = [

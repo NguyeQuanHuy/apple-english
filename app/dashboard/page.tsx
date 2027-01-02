@@ -8,6 +8,7 @@ import { EXTRA_PATH } from "@/data/extra-lessons";
 import { TOEIC_TESTS, TOEIC_THEMES } from "@/data/toeic";
 import { TOPICS } from "@/data/topics";
 import { SCHOOL_GRADES, unitKey } from "@/data/school";
+import { getPron } from "@/data/pronunciation";
 import { DIALOGUES, dialogueKey } from "@/data/dialogues";
 import { READINGS, readingKey } from "@/data/readings";
 import { GRAMMAR, grammarKey } from "@/data/grammar";
@@ -27,6 +28,10 @@ function describeScore(id: string): { name: string; href: string; kind: string }
       if (unitKey(g.grade, u.id) === id) return { name: `Lớp ${g.grade}: ${u.title}`, href: `/learn/school/${g.grade}/${u.id}`, kind: "Bài học ở trường" };
   }
   if (id === "thpt-mock-1") return { name: "Đề thi thử tốt nghiệp THPT", href: "/learn/school/de-thi-thu", kind: "Đề thi thử" };
+  if (id.startsWith("pron-")) {
+    const l = getPron(id.slice(5));
+    if (l) return { name: `${l.pairs[0][0].en} / ${l.pairs[0][1].en}`, href: `/learn/pronunciation/${l.id}`, kind: "Phát âm" };
+  }
   if (id === "mistakes-quiz") return { name: "Lỗi sai người Việt hay mắc", href: "/learn/mistakes", kind: "Tự kiểm tra" };
   if (id.startsWith("topic-")) {
     const topic = TOPICS.find((t) => `topic-${t.id}` === id);

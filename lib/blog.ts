@@ -59,7 +59,7 @@ export function practiceFor(post: BlogPost): { title: string; desc: string; href
   if (tags.includes("Phát âm"))
     return { title: "Thử đọc to một câu", desc: "Dán câu tiếng Anh bất kỳ để xem phiên âm IPA từng từ và nghe đọc mẫu.", href: "/tools/ipa", cta: "Mở công cụ IPA" };
   if (tags.includes("Từ vựng") || tags.includes("Giao tiếp"))
-    return { title: "Học từ theo tình huống thật", desc: "14 chủ đề đời sống, mỗi chủ đề 20 từ kèm phát âm và quiz ngắn.", href: "/learn/topics", cta: "Xem các chủ đề" };
+    return { title: "Học từ theo tình huống thật", desc: "20 chủ đề đời sống, mỗi chủ đề 20 từ kèm phát âm và quiz ngắn.", href: "/learn/topics", cta: "Xem các chủ đề" };
   return { title: "Bắt đầu lộ trình mất gốc", desc: "20 bài từ chữ cái đến viết email, mỗi bài khoảng 10 phút.", href: "/learn/beginner", cta: "Học bài đầu tiên" };
 }
 

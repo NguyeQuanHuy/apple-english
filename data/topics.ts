@@ -1,4 +1,5 @@
 import { TOPIC_EXTRAS } from "./topic-phrases";
+import { TOPICS_MORE } from "./topics-more";
 
 export interface VocabItem {
   en: string;
@@ -524,7 +525,7 @@ const RAW_TOPICS: RawTopic[] = [
 
 // First 10 words of each topic are "basic", the rest "advanced".
 // Phrases and tips live in topic-phrases.ts.
-export const TOPICS: Topic[] = RAW_TOPICS.map((t) => ({
+export const TOPICS: Topic[] = [...RAW_TOPICS, ...(TOPICS_MORE as RawTopic[])].map((t) => ({
   ...t,
   tip: t.tip ?? TOPIC_EXTRAS[t.id]?.tip,
   basicVocab: t.vocab.slice(0, 10),

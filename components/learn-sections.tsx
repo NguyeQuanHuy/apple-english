@@ -14,7 +14,7 @@ export function SkillGrid({ n }: { n: SkillCount }) {
     { href: "/learn/toeic/listening", Icon: Headphones, title: "Nghe", count: `${n.listening} câu`, desc: "Nghe câu hỏi và chọn câu đáp như thi thật" },
     { href: "/learn/talk", Icon: MessagesSquare, title: "Nói", count: `${n.talk} tình huống`, desc: "Đóng một vai, máy đọc lời người kia" },
     { href: "/learn/reading", Icon: BookOpenText, title: "Đọc", count: `${n.reading} truyện`, desc: "Bấm vào câu để xem nghĩa tiếng Việt" },
-    { href: "/tools/ipa", Icon: AudioLines, title: "Phát âm", count: "Công cụ", desc: "Dán một câu, xem phiên âm từng từ" },
+    { href: "/learn/pronunciation", Icon: AudioLines, title: "Phát âm", count: "12 bài", desc: "Phân biệt những âm người Việt hay đọc sai" },
   ];
   return (
     <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">

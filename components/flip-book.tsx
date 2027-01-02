@@ -121,7 +121,7 @@ const FACES: { label: string; node: React.ReactNode }[] = [
             </li>
           ))}
         </ul>
-        <Link draggable={false} href="/learn/mistakes" className={more}>Xem 30 lỗi <ArrowRight size={15} /></Link>
+        <Link draggable={false} href="/learn/mistakes" className={more}>Xem 50 lỗi <ArrowRight size={15} /></Link>
       </Page>
     ),
   },

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Check, Flame, Gamepad2, Target, BookOpen, Lock, GraduationCap, SpellCheck } from "lucide-react";
+import { ArrowRight, Check, Flame, Gamepad2, Target, BookOpen, Lock, GraduationCap, SpellCheck, PenLine } from "lucide-react";
 import { useProgress, getLevel } from "@/lib/store";
 import { BEGINNER_LESSONS as A1_LESSONS, BEGINNER_PATH as A1_PATH } from "@/data/beginner-lessons";
 import { EXTRA_LESSONS, EXTRA_PATH } from "@/data/extra-lessons";
@@ -286,7 +286,8 @@ function BeginnerRoadmap({ completed }: { completed: string[] }) {
 const OTHER_TRACKS = [
   { href: "/learn/school", Icon: GraduationCap, title: "Học sinh lớp 3–12", desc: "Học theo lớp: 4 bài mỗi lớp, từ vựng, ngữ pháp và bài luyện tập bám sát chương trình.", tint: "text-apple-600 bg-apple-50 dark:text-apple-500 dark:bg-apple-500/15" },
   { href: "/learn/toeic", Icon: Target, title: "Luyện TOEIC", desc: "Từ vựng công sở theo chủ đề và đề thi thử có bấm giờ, chấm điểm từng part.", tint: "text-navy-700 bg-navy-900/[0.06] dark:text-white dark:bg-white/10" },
-  { href: "/learn/mistakes", Icon: SpellCheck, title: "Lỗi người Việt hay mắc", desc: "30 lỗi do dịch thẳng từ tiếng Việt, có câu đúng để nghe và bài tự kiểm tra 2 phút.", tint: "text-leaf-700 bg-leaf-50 dark:text-leaf-500 dark:bg-leaf-500/15" },
+  { href: "/learn/ielts", Icon: PenLine, title: "Luyện IELTS", desc: "Speaking có đồng hồ và ghi âm nghe lại, Writing Task 2 có bài mẫu chú thích từng đoạn.", tint: "text-leaf-700 bg-leaf-50 dark:text-leaf-500 dark:bg-leaf-500/15" },
+  { href: "/learn/mistakes", Icon: SpellCheck, title: "Lỗi người Việt hay mắc", desc: "50 lỗi do dịch thẳng từ tiếng Việt, có câu đúng để nghe và bài tự kiểm tra 2 phút.", tint: "text-leaf-700 bg-leaf-50 dark:text-leaf-500 dark:bg-leaf-500/15" },
   { href: "/games", Icon: Gamepad2, title: "Mini games", desc: "Ghép từ, xếp câu, quiz tốc độ. Mỗi ván khoảng 1 phút, ăn XP nhanh.", tint: "text-apple-600 bg-apple-50 dark:text-apple-500 dark:bg-apple-500/15" },
 ];
 

@@ -13,8 +13,9 @@ const MORE = [
   { href: "/learn/video", title: "Học qua video", desc: "Dán link YouTube, xem phụ đề Anh Việt" },
   { href: "/learn/beginner", title: "Lộ trình mất gốc", desc: "20 bài đi từng bước" },
   { href: "/learn/toeic", title: "Luyện TOEIC", desc: "Từ vựng, đề mini, luyện theo Part" },
+  { href: "/learn/ielts", title: "Luyện IELTS", desc: "Speaking và Writing có bài mẫu" },
   { href: "/learn/school", title: "Học sinh lớp 3–12", desc: "Bài theo từng lớp" },
-  { href: "/learn/mistakes", title: "Lỗi người Việt hay mắc", desc: "30 lỗi và cách sửa" },
+  { href: "/learn/mistakes", title: "Lỗi người Việt hay mắc", desc: "50 lỗi và cách sửa" },
   { href: "/games", title: "Mini games", desc: "Mỗi ván khoảng 1 phút" },
 ];
 
